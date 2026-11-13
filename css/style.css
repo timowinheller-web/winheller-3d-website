@@ -583,4 +583,7 @@ details[open]{background:rgba(255,255,255,.72)}
 .team__text h2{font-size:var(--t-2xl)}
 .team__role{font-family:var(--f-head);font-weight:600;font-size:var(--t-l);letter-spacing:.08em;text-transform:uppercase;color:var(--stein);margin:var(--s3) 0 var(--s6);padding-bottom:var(--s4);border-bottom:3px solid var(--gold);display:inline-block}
 .team__btns{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s8)}
+.team__book{margin:var(--s8) 0 0;padding-top:var(--s4);border-top:1px solid rgba(30,30,30,.15)}
+.team__book span{display:block;font-family:var(--f-brand);font-weight:500;font-size:var(--t-xs);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-text);margin-bottom:var(--s2)}
+.team__book a{color:var(--tief);font-weight:500;text-decoration-color:var(--gold);text-underline-offset:3px}
 @media (max-width:900px){.team{grid-template-columns:1fr;gap:var(--s8)}.team__media{max-width:460px}}
