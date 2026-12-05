@@ -294,6 +294,11 @@ p{margin:0}
 .mail{background:#2a2929;padding:var(--s6);display:grid;gap:var(--s4);align-content:start}
 .mail__btns{display:flex;gap:var(--s3);flex-wrap:wrap}
 .status{font-size:var(--t-s);color:var(--gold);min-height:1.4em}
+.pay{border-top:1px solid rgba(255,255,255,.14);padding-top:var(--s4)}
+.pay__label{margin:0 0 var(--s3);font-family:var(--f-brand);font-weight:500;font-size:var(--t-xs);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.pay__list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s3) var(--s6)}
+.pay__list li{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:600;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.pay__list svg{height:30px;width:auto;flex:none}
 
 /* Fragen */
 .faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--s12)}
@@ -583,6 +588,9 @@ details[open]{background:rgba(255,255,255,.72)}
 .team__text h2{font-size:var(--t-2xl)}
 .team__role{font-family:var(--f-head);font-weight:600;font-size:var(--t-l);letter-spacing:.08em;text-transform:uppercase;color:var(--stein);margin:var(--s3) 0 var(--s6);padding-bottom:var(--s4);border-bottom:3px solid var(--gold);display:inline-block}
 .team__btns{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s8)}
+.team__book{margin:var(--s8) 0 0;padding-top:var(--s4);border-top:1px solid rgba(30,30,30,.15)}
+.team__book span{display:block;font-family:var(--f-brand);font-weight:500;font-size:var(--t-xs);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-text);margin-bottom:var(--s2)}
+.team__book a{color:var(--tief);font-weight:500;text-decoration-color:var(--gold);text-underline-offset:3px}
 @media (max-width:900px){.team{grid-template-columns:1fr;gap:var(--s8)}.team__media{max-width:460px}}
 
 /* Referenzen */
