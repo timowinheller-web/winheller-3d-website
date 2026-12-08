@@ -5,6 +5,12 @@ const $ = id => document.getElementById(id);
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('year').textContent = new Date().getFullYear();
 
+/* Alte Sprungmarken der früheren Einzelseite führen auf die neuen Unterseiten */
+(function(){
+  const alt={'#rechner':'preisrechner.html','#anfrage':'kontakt.html','#fragen':'kontakt.html#fragen','#sortiment':'sortiment.html','#s-figuren':'figuren.html','#s-licht':'sortiment.html#licht','#s-namen':'sortiment.html#namen','#s-holz-stein':'sortiment.html#holz-stein','#s-anlaesse':'sortiment.html#anlaesse','#werkstatt':'werkstatt.html','#team':'ueber-uns.html','#referenzen':'ueber-uns.html#referenzen'};
+  if($('stage') && alt[location.hash]) location.replace(alt[location.hash]);
+})();
+
 /* Navigation: Linie erst nach dem Scrollen */
 const nav = $('nav');
 const onScroll = () => nav.classList.toggle('is-scrolled', scrollY > 8);
@@ -21,7 +27,7 @@ if(!reduce && 'IntersectionObserver' in window){
   let rvPend=false; const rvSweep=()=>{ rvPend=false; document.querySelectorAll('.rv:not(.in)').forEach(el=>{ if(el.getBoundingClientRect().top<innerHeight){ el.classList.add('in'); io.unobserve(el); } }); };
   addEventListener('scroll',()=>{ if(!rvPend){ rvPend=true; requestAnimationFrame(rvSweep); } },{passive:true});
   document.querySelectorAll('.band').forEach(sec=>{
-    sec.querySelectorAll('.head h2, .head .lede, .team__media, .team__text, .flow__step, .stat, .mats, .item, .idea, .mail, .faq > div:first-child, .faq__list').forEach((el,i)=>{ el.classList.add('rv'); el.style.setProperty('--i',i); io.observe(el); });
+    sec.querySelectorAll('.head h2, .head .lede, .team__media, .team__text, .flow__step, .stat, .mats, .item, .idea, .mail, .faq > div:first-child, .faq__list, .tile, .teaser__copy, .teaser__prices li, .split__media, .split__copy, .steps li, .closer__in > *, .ref, .calc, .paybar').forEach((el,i)=>{ el.classList.add('rv'); el.style.setProperty('--i',i); io.observe(el); });
   });
 } else document.documentElement.classList.remove('js');
 
@@ -35,7 +41,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
 }
 
 /* Anfrage: Adresse kopieren */
-$('copyAddr').addEventListener('click',e=>{
+const copyAddr=$('copyAddr'); if(copyAddr) copyAddr.addEventListener('click',e=>{
   const btn=e.currentTarget, addr=btn.dataset.copy, label=btn.textContent;
   const done=()=>{btn.textContent='Kopiert';setTimeout(()=>btn.textContent=label,1600)};
   const fallback=()=>{$('status').textContent='Bitte markiere die Adresse oben und kopiere sie mit Strg+C oder ⌘+C.'};
@@ -59,14 +65,20 @@ const FOTOS={
 };
 const LIEFERUNG={abholung:'Abholung in Reichshof', versand:'Versand (Kosten im Angebot)'};
 const euro=n=>n.toFixed(2).replace('.',',');
+// Grundpreis ohne Extras: Haus als Festpreis, sonst nach Höhe
+const grundpreis=(motiv,mm)=>(motiv==='haus'?PREISE.haus:Math.round(PREISE.basis[motiv]*Math.pow(mm/PREISE.bezug,PREISE.exponent)))-PREISE.krumm;
+// Preisangaben auf allen Seiten kommen aus PREISE: „ab“-Preise (kleinste Höhe) und die Tabelle auf der Figuren-Seite
+document.querySelectorAll('[data-preis]').forEach(el=>{ el.textContent=euro(grundpreis(el.dataset.preis,100)); });
+document.querySelectorAll('[data-preistabelle] tbody').forEach(tb=>{
+  tb.innerHTML=Object.keys(PREISE.basis).map(m=>'<tr><th scope="row">'+MOTIVE[m]+'</th>'+[100,120,150,200].map(mm=>'<td data-label="'+mm+' mm">'+euro(grundpreis(m,mm))+' €</td>').join('')+'</tr>').join('');
+});
 const calc=$('calc');
 if(calc){
   const h=$('calcH'), nameBox=$('calcName'), text=$('calcText');
   let items=0;
   const state=()=>{
     const motiv=calc.elements.motiv.value, haus=motiv==='haus', mm=+h.value, name=nameBox.checked;
-    const grund=haus?PREISE.haus:Math.round(PREISE.basis[motiv]*Math.pow(mm/PREISE.bezug,PREISE.exponent));
-    const preis=grund-PREISE.krumm+(name?PREISE.name:0)+items*PREISE.gegenstand;
+    const preis=grundpreis(motiv,mm)+(name?PREISE.name:0)+items*PREISE.gegenstand;
     return {motiv, haus, mm, name, items, preis, lief:LIEFERUNG[calc.elements.lieferung.value], groesse:haus?'bis 200 × 200 mm':mm+' mm'};
   };
   const render=()=>{
@@ -115,8 +127,8 @@ if(calc){
     const no=()=>{$('calcStatus').textContent='Kopieren hat nicht geklappt. Schreib uns bitte direkt an info@winheller-3d.com.'};
     try{ navigator.clipboard.writeText(mailText()).then(ok,no); }catch(_){ no(); }
   });
-  // Karten im Sortiment wählen das passende Motiv vor
-  document.querySelectorAll('a[data-motiv]').forEach(a=>a.addEventListener('click',()=>{ calc.elements.motiv.value=a.dataset.motiv; render(); }));
+  // Links wie preisrechner.html?motiv=tier wählen das Motiv vor
+  const vorwahl=new URLSearchParams(location.search).get('motiv'); if(vorwahl && MOTIVE[vorwahl]) calc.elements.motiv.value=vorwahl;
   render();
 }
 

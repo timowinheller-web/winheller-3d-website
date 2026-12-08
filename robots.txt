@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://winheller-3d.com/sitemap.xml
