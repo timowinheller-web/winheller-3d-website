@@ -42,6 +42,64 @@ $('copyAddr').addEventListener('click',e=>{
   try{ navigator.clipboard.writeText(addr).then(done,fallback); }catch(_){ fallback(); }
 });
 
+/* ---------- Preisrechner für Figuren ----------
+   Preise hier ändern. basis = Richtpreis in Euro bei der Bezugshöhe (120 mm, mit Sockel, ohne Schrift).
+   Andere Höhen: basis × (Höhe / bezug) hoch exponent, gerundet auf "runden" Euro. */
+const PREISE={
+  basis:{mensch:50, paar:75, mensch_tier:70, tier:40},
+  bezug:120, exponent:1.5, runden:5,
+  schild:5
+};
+const MOTIVE={mensch:'Mensch', paar:'Paar', mensch_tier:'Mensch + Tier', tier:'Tier'};
+const calc=$('calc');
+if(calc){
+  const h=$('calcH'), nameBox=$('calcName'), text=$('calcText');
+  const state=()=>{
+    const motiv=calc.elements.motiv.value, mm=+h.value, schild=nameBox.checked;
+    const roh=PREISE.basis[motiv]*Math.pow(mm/PREISE.bezug,PREISE.exponent);
+    const preis=Math.round(roh/PREISE.runden)*PREISE.runden+(schild?PREISE.schild:0);
+    return {motiv, mm, schild, preis};
+  };
+  const render=()=>{
+    const s=state();
+    $('calcPrice').textContent=s.preis;
+    $('calcHOut').textContent=s.mm+' mm';
+    $('sumMotiv').textContent=MOTIVE[s.motiv];
+    $('sumH').textContent=s.mm+' mm';
+    $('sumSockel').textContent=s.schild?(text.value.trim()?'„'+text.value.trim()+'“':'mit Schrift'):'ohne Schrift';
+    $('calcTextWrap').hidden=!s.schild;
+  };
+  const mailText=()=>{
+    const s=state(), v=id=>$(id).value.trim();
+    return ['Hallo Winheller 3D Manufaktur,','',
+      'ich möchte eine Figur anfragen:','',
+      'Motiv: '+MOTIVE[s.motiv],
+      'Höhe: '+s.mm+' mm (mit Sockel)',
+      'Sockel: '+(s.schild?'mit Schrift'+(v('calcText')?' „'+v('calcText')+'“':''):'ohne Schrift'),
+      'Richtpreis laut Website: ab '+s.preis+' €',
+      'Wunschtermin: '+(v('calcDate')||'–'),
+      'Wünsche und Details: '+(v('calcNote')||'–'),'',
+      'Die Fotos hänge ich an diese E-Mail an.','',
+      'Viele Grüße',v('calcWho')].join('\n');
+  };
+  $('calcNamePrice').textContent='(+ '+PREISE.schild+' €)';
+  calc.addEventListener('input',render);
+  calc.addEventListener('submit',e=>{
+    e.preventDefault();
+    const s=state();
+    location.href='mailto:info@winheller-3d.com?subject='+encodeURIComponent('Anfrage Figur: '+MOTIVE[s.motiv]+', '+s.mm+' mm')+'&body='+encodeURIComponent(mailText());
+    $('calcStatus').textContent='Dein Mailprogramm öffnet sich. Bitte häng noch deine Fotos an.';
+  });
+  $('calcCopy').addEventListener('click',()=>{
+    const ok=()=>{$('calcStatus').textContent='Text kopiert. Füge ihn in eine E-Mail an info@winheller-3d.com ein und häng deine Fotos an.'};
+    const no=()=>{$('calcStatus').textContent='Kopieren hat nicht geklappt. Schreib uns bitte direkt an info@winheller-3d.com.'};
+    try{ navigator.clipboard.writeText(mailText()).then(ok,no); }catch(_){ no(); }
+  });
+  // Karten im Sortiment wählen das passende Motiv vor
+  document.querySelectorAll('a[data-motiv]').forEach(a=>a.addEventListener('click',()=>{ calc.elements.motiv.value=a.dataset.motiv; render(); }));
+  render();
+}
+
 /* ---------- 3D-Druckplatte im Hero ----------
    three.js und das Modell (3,5 MB) kommen erst, wenn die Seite fertig geladen ist.
    Bis dahin steht das Standbild (img/hero.webp) in der Bühne. */
