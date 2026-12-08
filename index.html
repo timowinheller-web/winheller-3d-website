@@ -24,7 +24,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="css/fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="css/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261209">
+<link rel="stylesheet" href="css/style.css?v=20261210">
 <link rel="preload" href="img/hero-800.webp" as="image" fetchpriority="high">
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__rv)document.documentElement.classList.remove('js')},2500)</script>
 <script type="application/ld+json">
@@ -475,7 +475,14 @@
             </div>
           </fieldset>
           <fieldset class="calc__set">
-            <legend><span>4</span>Deine Angaben</legend>
+            <legend><span>4</span>Abholung oder Versand?</legend>
+            <div class="calc__opts">
+              <label class="opt"><input type="radio" name="lieferung" value="abholung" checked><span><b>Abholung</b><small>bei uns in Reichshof, ohne Versandkosten</small></span></label>
+              <label class="opt"><input type="radio" name="lieferung" value="versand"><span><b>Versand</b><small>die Versandkosten nennen wir dir im Angebot</small></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="calc__set">
+            <legend><span>5</span>Deine Angaben</legend>
             <div class="calc__grid">
               <label class="field"><span>Dein Name</span><input type="text" id="calcWho" name="name" autocomplete="name" maxlength="60"></label>
               <label class="field"><span>Wunschtermin <i>(optional)</i></span><input type="text" id="calcDate" name="termin" maxlength="40" autocomplete="off" placeholder="z. B. bis 20. Dezember"></label>
@@ -491,6 +498,7 @@
             <div><dt>Größe</dt><dd id="sumH" class="num">120 mm</dd></div>
             <div><dt>Name</dt><dd id="sumSockel">ohne</dd></div>
             <div><dt>Gegenstände</dt><dd id="sumItems" class="num">keine</dd></div>
+            <div><dt>Lieferung</dt><dd id="sumLief">Abholung in Reichshof</dd></div>
           </dl>
           <p class="calc__hint">Richtpreis für ein Stück in Farbe mit Sockel. Den endgültigen Preis nennen wir dir zusammen mit der Vorschau, bevor gedruckt wird.</p>
           <p class="calc__hint">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmer).</p>
@@ -581,6 +589,6 @@
   <div class="wrap foot__base">© <span id="year">2026</span> Winheller 3D Manufaktur</div>
 </footer>
 
-<script src="js/main.js?v=20261209" defer></script>
+<script src="js/main.js?v=20261210" defer></script>
 </body>
 </html>
