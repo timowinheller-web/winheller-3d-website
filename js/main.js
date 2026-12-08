@@ -54,7 +54,7 @@ const PREISE={
 };
 const MOTIVE={mensch:'Mensch', paar:'Paar', mensch_tier:'Mensch + Tier', tier:'Tier', haus:'Haus'};
 const FOTOS={
-  figur:'Häng sie bitte an die E-Mail an: die ganze Person oder das Tier von vorn, dazu Seite oder Rücken und ein gut ausgeleuchtetes Gesicht.',
+  figur:'Häng bitte so viele Fotos wie möglich an die E-Mail an, am besten hochauflösend. Je mehr wir sehen, desto detailgetreuer wird das Gesicht. Gern auch von der Seite und von hinten.',
   haus:'Häng sie bitte an die E-Mail an: dein Haus von allen vier Seiten, dazu gern das Dach und besondere Details.'
 };
 const LIEFERUNG={abholung:'Abholung in Reichshof', versand:'Versand (Kosten im Angebot)'};
