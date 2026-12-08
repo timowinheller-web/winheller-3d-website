@@ -59,7 +59,10 @@ const PREISE={
   basis:{mensch:50, paar:75, mensch_tier:70, tier:40},
   bezug:120, exponent:1.5, krumm:0.10,
   haus:80,
-  name:5, gegenstand:7.5, maxGegenstaende:6
+  name:5, gegenstand:7.5, maxGegenstaende:6,
+  // Haushaltsartikel: Grundpreis plus Preis je Gramm, auf ganze Euro gerundet, minus "krumm".
+  // Das Gewicht steht je Artikel in src/pages/haushalt.html als data-gramm.
+  gramm:{basis:4, jeGramm:0.07}
 };
 const MOTIVE={mensch:'Mensch', paar:'Paar', mensch_tier:'Mensch + Tier', tier:'Tier', haus:'Haus'};
 const FOTOS={
@@ -71,6 +74,7 @@ const euro=n=>n.toFixed(2).replace('.',',');
 // Grundpreis ohne Extras: Haus als Festpreis, sonst nach Höhe
 const grundpreis=(motiv,mm)=>(motiv==='haus'?PREISE.haus:Math.round(PREISE.basis[motiv]*Math.pow(mm/PREISE.bezug,PREISE.exponent)))-PREISE.krumm;
 // Preisangaben auf allen Seiten kommen aus PREISE: „ab“-Preise (kleinste Höhe) und die Tabelle auf der Figuren-Seite
+document.querySelectorAll('[data-gramm]').forEach(el=>{ el.textContent=euro(Math.round(PREISE.gramm.basis+PREISE.gramm.jeGramm*Number(el.dataset.gramm))-PREISE.krumm); });
 document.querySelectorAll('[data-preis]').forEach(el=>{ el.textContent=euro(grundpreis(el.dataset.preis,100)); });
 document.querySelectorAll('[data-preistabelle] tbody').forEach(tb=>{
   tb.innerHTML=Object.keys(PREISE.basis).map(m=>'<tr><th scope="row">'+MOTIVE[m]+'</th>'+[100,120,150,200].map(mm=>'<td data-label="'+mm+' mm">'+euro(grundpreis(m,mm))+' €</td>').join('')+'</tr>').join('');
