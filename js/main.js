@@ -57,6 +57,7 @@ const FOTOS={
   figur:'Häng sie bitte an die E-Mail an: die ganze Person oder das Tier von vorn, dazu Seite oder Rücken und ein gut ausgeleuchtetes Gesicht.',
   haus:'Häng sie bitte an die E-Mail an: dein Haus von allen vier Seiten, dazu gern das Dach und besondere Details.'
 };
+const LIEFERUNG={abholung:'Abholung in Reichshof', versand:'Versand (Kosten im Angebot)'};
 const euro=n=>n.toFixed(2).replace('.',',');
 const calc=$('calc');
 if(calc){
@@ -66,7 +67,7 @@ if(calc){
     const motiv=calc.elements.motiv.value, haus=motiv==='haus', mm=+h.value, name=nameBox.checked;
     const grund=haus?PREISE.haus:Math.round(PREISE.basis[motiv]*Math.pow(mm/PREISE.bezug,PREISE.exponent));
     const preis=grund-PREISE.krumm+(name?PREISE.name:0)+items*PREISE.gegenstand;
-    return {motiv, haus, mm, name, items, preis, groesse:haus?'bis 200 × 200 mm':mm+' mm'};
+    return {motiv, haus, mm, name, items, preis, lief:LIEFERUNG[calc.elements.lieferung.value], groesse:haus?'bis 200 × 200 mm':mm+' mm'};
   };
   const render=()=>{
     const s=state();
@@ -77,6 +78,7 @@ if(calc){
     $('sumH').textContent=s.groesse;
     $('sumSockel').textContent=s.name?(text.value.trim()?'„'+text.value.trim()+'“':'mit Name'):'ohne';
     $('sumItems').textContent=s.items||'keine';
+    $('sumLief').textContent=s.lief;
     $('calcItems').textContent=s.items;
     $('calcItemMinus').disabled=s.items<=0; $('calcItemPlus').disabled=s.items>=PREISE.maxGegenstaende;
     $('calcTextWrap').hidden=!s.name;
@@ -90,6 +92,7 @@ if(calc){
       'Größe: '+s.groesse+(s.haus?' (mit Sockel und Acryl-Glaskasten)':' (mit Sockel)'),
       'Name personalisiert: '+(s.name?'ja'+(v('calcText')?', „'+v('calcText')+'“':''):'nein'),
       'Gegenstände dazu: '+(s.items||'keine'),
+      'Lieferung: '+s.lief,
       'Richtpreis laut Website: ab '+euro(s.preis)+' €',
       'Wunschtermin: '+(v('calcDate')||'–'),
       'Wünsche und Details: '+(v('calcNote')||'–'),'',
