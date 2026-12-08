@@ -43,51 +43,68 @@ $('copyAddr').addEventListener('click',e=>{
 });
 
 /* ---------- Preisrechner für Figuren ----------
-   Preise hier ändern. basis = Richtpreis in Euro bei der Bezugshöhe (120 mm, mit Sockel, ohne Schrift).
-   Andere Höhen: basis × (Höhe / bezug) hoch exponent, gerundet auf "runden" Euro. */
+   Preise hier ändern. basis = Richtpreis in Euro bei der Bezugshöhe (120 mm, mit Sockel, ohne Name).
+   Andere Höhen: basis × (Höhe / bezug) hoch exponent, auf ganze Euro gerundet, dann minus "krumm" (50 → 49,90).
+   haus = Festpreis bis 200 × 200 mm mit Sockel und Acryl-Glaskasten. */
 const PREISE={
   basis:{mensch:50, paar:75, mensch_tier:70, tier:40},
-  bezug:120, exponent:1.5, runden:5,
-  schild:5
+  bezug:120, exponent:1.5, krumm:0.10,
+  haus:80,
+  name:5, gegenstand:7.5, maxGegenstaende:6
 };
-const MOTIVE={mensch:'Mensch', paar:'Paar', mensch_tier:'Mensch + Tier', tier:'Tier'};
+const MOTIVE={mensch:'Mensch', paar:'Paar', mensch_tier:'Mensch + Tier', tier:'Tier', haus:'Haus'};
+const FOTOS={
+  figur:'Häng sie bitte an die E-Mail an: die ganze Person oder das Tier von vorn, dazu Seite oder Rücken und ein gut ausgeleuchtetes Gesicht.',
+  haus:'Häng sie bitte an die E-Mail an: dein Haus von allen vier Seiten, dazu gern das Dach und besondere Details.'
+};
+const euro=n=>n.toFixed(2).replace('.',',');
 const calc=$('calc');
 if(calc){
   const h=$('calcH'), nameBox=$('calcName'), text=$('calcText');
+  let items=0;
   const state=()=>{
-    const motiv=calc.elements.motiv.value, mm=+h.value, schild=nameBox.checked;
-    const roh=PREISE.basis[motiv]*Math.pow(mm/PREISE.bezug,PREISE.exponent);
-    const preis=Math.round(roh/PREISE.runden)*PREISE.runden+(schild?PREISE.schild:0);
-    return {motiv, mm, schild, preis};
+    const motiv=calc.elements.motiv.value, haus=motiv==='haus', mm=+h.value, name=nameBox.checked;
+    const grund=haus?PREISE.haus:Math.round(PREISE.basis[motiv]*Math.pow(mm/PREISE.bezug,PREISE.exponent));
+    const preis=grund-PREISE.krumm+(name?PREISE.name:0)+items*PREISE.gegenstand;
+    return {motiv, haus, mm, name, items, preis, groesse:haus?'bis 200 × 200 mm':mm+' mm'};
   };
   const render=()=>{
     const s=state();
-    $('calcPrice').textContent=s.preis;
+    $('calcPrice').textContent=euro(s.preis);
     $('calcHOut').textContent=s.mm+' mm';
+    $('calcSizeSet').hidden=s.haus; $('calcHausSet').hidden=!s.haus;
     $('sumMotiv').textContent=MOTIVE[s.motiv];
-    $('sumH').textContent=s.mm+' mm';
-    $('sumSockel').textContent=s.schild?(text.value.trim()?'„'+text.value.trim()+'“':'mit Schrift'):'ohne Schrift';
-    $('calcTextWrap').hidden=!s.schild;
+    $('sumH').textContent=s.groesse;
+    $('sumSockel').textContent=s.name?(text.value.trim()?'„'+text.value.trim()+'“':'mit Name'):'ohne';
+    $('sumItems').textContent=s.items||'keine';
+    $('calcItems').textContent=s.items;
+    $('calcItemMinus').disabled=s.items<=0; $('calcItemPlus').disabled=s.items>=PREISE.maxGegenstaende;
+    $('calcTextWrap').hidden=!s.name;
+    $('calcPhotoHint').textContent=s.haus?FOTOS.haus:FOTOS.figur;
   };
   const mailText=()=>{
     const s=state(), v=id=>$(id).value.trim();
     return ['Hallo Winheller 3D Manufaktur,','',
-      'ich möchte eine Figur anfragen:','',
+      'ich möchte Folgendes anfragen:','',
       'Motiv: '+MOTIVE[s.motiv],
-      'Höhe: '+s.mm+' mm (mit Sockel)',
-      'Sockel: '+(s.schild?'mit Schrift'+(v('calcText')?' „'+v('calcText')+'“':''):'ohne Schrift'),
-      'Richtpreis laut Website: ab '+s.preis+' €',
+      'Größe: '+s.groesse+(s.haus?' (mit Sockel und Acryl-Glaskasten)':' (mit Sockel)'),
+      'Name personalisiert: '+(s.name?'ja'+(v('calcText')?', „'+v('calcText')+'“':''):'nein'),
+      'Gegenstände dazu: '+(s.items||'keine'),
+      'Richtpreis laut Website: ab '+euro(s.preis)+' €',
       'Wunschtermin: '+(v('calcDate')||'–'),
       'Wünsche und Details: '+(v('calcNote')||'–'),'',
       'Die Fotos hänge ich an diese E-Mail an.','',
       'Viele Grüße',v('calcWho')].join('\n');
   };
-  $('calcNamePrice').textContent='(+ '+PREISE.schild+' €)';
+  $('calcNamePrice').textContent='(+ '+euro(PREISE.name)+' €)';
+  $('calcItemPrice').textContent='(je + '+euro(PREISE.gegenstand)+' €)';
+  $('calcItemMinus').addEventListener('click',()=>{ items=Math.max(0,items-1); render(); });
+  $('calcItemPlus').addEventListener('click',()=>{ items=Math.min(PREISE.maxGegenstaende,items+1); render(); });
   calc.addEventListener('input',render);
   calc.addEventListener('submit',e=>{
     e.preventDefault();
     const s=state();
-    location.href='mailto:info@winheller-3d.com?subject='+encodeURIComponent('Anfrage Figur: '+MOTIVE[s.motiv]+', '+s.mm+' mm')+'&body='+encodeURIComponent(mailText());
+    location.href='mailto:info@winheller-3d.com?subject='+encodeURIComponent('Anfrage '+MOTIVE[s.motiv]+', '+s.groesse)+'&body='+encodeURIComponent(mailText());
     $('calcStatus').textContent='Dein Mailprogramm öffnet sich. Bitte häng noch deine Fotos an.';
   });
   $('calcCopy').addEventListener('click',()=>{

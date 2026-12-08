@@ -24,7 +24,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="css/fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="css/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261208">
+<link rel="stylesheet" href="css/style.css?v=20261209">
 <link rel="preload" href="img/hero-800.webp" as="image" fetchpriority="high">
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__rv)document.documentElement.classList.remove('js')},2500)</script>
 <script type="application/ld+json">
@@ -438,7 +438,7 @@
     <div class="wrap">
       <div class="head">
         <h2 id="rechner-h">Figur konfigurieren</h2>
-        <p class="lede">Wähle Motiv und Größe, der Richtpreis rechnet sich sofort aus. Mit einem Klick geht deine Anfrage per E-Mail an uns. Du bekommst eine Vorschau und dein Angebot, gedruckt wird erst nach deiner Freigabe.</p>
+        <p class="lede">Wähle Motiv, Größe und Extras, der Richtpreis rechnet sich sofort aus. Mit einem Klick geht deine Anfrage per E-Mail an uns. Du bekommst eine Vorschau und dein Angebot, gedruckt wird erst nach deiner Freigabe.</p>
       </div>
       <form class="calc glass" id="calc" novalidate>
         <div class="calc__form">
@@ -449,9 +449,10 @@
               <label class="opt"><input type="radio" name="motiv" value="paar"><span><b>Paar</b><small>zwei Personen, ein Sockel</small></span></label>
               <label class="opt"><input type="radio" name="motiv" value="mensch_tier"><span><b>Mensch + Tier</b><small>zusammen auf einem Sockel</small></span></label>
               <label class="opt"><input type="radio" name="motiv" value="tier"><span><b>Tier</b><small>Hund, Katze, Pferd …</small></span></label>
+              <label class="opt opt--wide"><input type="radio" name="motiv" value="haus"><span><b>Haus</b><small>dein Haus als Modell, mit Sockel und Glaskasten aus Acryl</small></span></label>
             </div>
           </fieldset>
-          <fieldset class="calc__set">
+          <fieldset class="calc__set" id="calcSizeSet">
             <legend><span>2</span>Wie groß?</legend>
             <div class="calc__size">
               <input type="range" id="calcH" name="hoehe" min="100" max="200" step="10" value="120" aria-label="Höhe der Figur in Millimetern">
@@ -459,10 +460,19 @@
             </div>
             <p class="calc__hint">Höhe der Figur mit Sockel, von 100 mm bis 200 mm. Größer geht auf Anfrage.</p>
           </fieldset>
+          <fieldset class="calc__set" id="calcHausSet" hidden>
+            <legend><span>2</span>Wie groß?</legend>
+            <p class="calc__fix">bis 200 mm breit und 200 mm hoch</p>
+            <p class="calc__hint">Festpreis für Hausmodelle bis zu dieser Größe, mit Sockel und Glaskasten aus Acryl. Größer geht auf Anfrage.</p>
+          </fieldset>
           <fieldset class="calc__set">
-            <legend><span>3</span>Sockel</legend>
-            <label class="check"><input type="checkbox" id="calcName" name="schild"><span>Name oder Datum auf dem Sockel <em id="calcNamePrice"></em></span></label>
+            <legend><span>3</span>Extras</legend>
+            <label class="check"><input type="checkbox" id="calcName" name="schild"><span>Name personalisiert, auf dem Sockel <em id="calcNamePrice"></em></span></label>
             <label class="field" id="calcTextWrap" hidden><span>Text für den Sockel</span><input type="text" id="calcText" name="sockeltext" maxlength="40" autocomplete="off" placeholder="z. B. Anna &amp; Tom · 12.06.2027"></label>
+            <div class="count">
+              <span>Gegenstände dazu, z. B. Zaun, Werkzeug, Ball <em id="calcItemPrice"></em></span>
+              <div class="count__ctl"><button type="button" id="calcItemMinus" aria-label="Ein Gegenstand weniger">−</button><output class="num" id="calcItems" aria-live="polite">0</output><button type="button" id="calcItemPlus" aria-label="Ein Gegenstand mehr">+</button></div>
+            </div>
           </fieldset>
           <fieldset class="calc__set">
             <legend><span>4</span>Deine Angaben</legend>
@@ -475,16 +485,17 @@
         </div>
         <aside class="calc__sum" aria-label="Zusammenfassung">
           <p class="calc__label">Dein Richtpreis</p>
-          <p class="calc__price num" aria-live="polite">ab <b id="calcPrice">50</b> €</p>
+          <p class="calc__price num" aria-live="polite">ab <b id="calcPrice">49,90</b> €</p>
           <dl class="calc__list">
             <div><dt>Motiv</dt><dd id="sumMotiv">Mensch</dd></div>
-            <div><dt>Höhe</dt><dd id="sumH" class="num">120 mm</dd></div>
-            <div><dt>Sockel</dt><dd id="sumSockel">ohne Schrift</dd></div>
+            <div><dt>Größe</dt><dd id="sumH" class="num">120 mm</dd></div>
+            <div><dt>Name</dt><dd id="sumSockel">ohne</dd></div>
+            <div><dt>Gegenstände</dt><dd id="sumItems" class="num">keine</dd></div>
           </dl>
-          <p class="calc__hint">Richtpreis für eine Figur in Farbe mit Sockel. Den endgültigen Preis nennen wir dir zusammen mit der Vorschau, bevor gedruckt wird.</p>
+          <p class="calc__hint">Richtpreis für ein Stück in Farbe mit Sockel. Den endgültigen Preis nennen wir dir zusammen mit der Vorschau, bevor gedruckt wird.</p>
           <div class="calc__photos">
             <b>Fotos gehören dazu</b>
-            <p>Häng sie bitte an die E-Mail an: die ganze Person oder das Tier von vorn, dazu Seite oder Rücken und ein gut ausgeleuchtetes Gesicht.</p>
+            <p id="calcPhotoHint">Häng sie bitte an die E-Mail an: die ganze Person oder das Tier von vorn, dazu Seite oder Rücken und ein gut ausgeleuchtetes Gesicht.</p>
           </div>
           <button class="btn" type="submit">Anfrage per E-Mail senden</button>
           <button class="btn btn--line" type="button" id="calcCopy">Text kopieren</button>
@@ -569,6 +580,6 @@
   <div class="wrap foot__base">© <span id="year">2026</span> Winheller 3D Manufaktur</div>
 </footer>
 
-<script src="js/main.js?v=20261208" defer></script>
+<script src="js/main.js?v=20261209" defer></script>
 </body>
 </html>
