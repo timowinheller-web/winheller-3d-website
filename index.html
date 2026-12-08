@@ -24,7 +24,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="css/fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="css/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261102">
+<link rel="stylesheet" href="css/style.css?v=20261209">
 <link rel="preload" href="img/hero-800.webp" as="image" fetchpriority="high">
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__rv)document.documentElement.classList.remove('js')},2500)</script>
 <script type="application/ld+json">
@@ -101,13 +101,13 @@
   <div class="wrap nav__in">
     <a href="#top" aria-label="Winheller 3D Manufaktur, zum Anfang" translate="no"><svg class="lg nav__logo" viewBox="0 0 969 180" role="img" aria-label="Winheller 3D Manufaktur"><use href="#lg-quer"/></svg></a>
     <nav class="nav__links" aria-label="Hauptnavigation">
-      <a href="#ablauf">Ablauf</a><a href="#sortiment">Sortiment</a><a href="#team">Über uns</a><a href="#referenzen">Referenzen</a><a href="#fragen">Fragen</a>
+      <a href="#ablauf">Ablauf</a><a href="#sortiment">Sortiment</a><a href="#rechner">Preisrechner</a><a href="#team">Über uns</a><a href="#referenzen">Referenzen</a><a href="#fragen">Fragen</a>
     </nav>
     <a class="btn btn--s" href="#anfrage"><span class="btn__long">Figur&nbsp;</span>anfragen</a>
     <details class="menu" id="menu">
       <summary aria-label="Menü öffnen">Menü</summary>
       <nav class="menu__panel" aria-label="Hauptnavigation (Handy)">
-        <a href="#ablauf">Ablauf</a><a href="#werkstatt">Werkstatt</a><a href="#sortiment">Sortiment</a><a href="#team">Über uns</a><a href="#referenzen">Referenzen</a><a href="#anfrage">Anfrage</a><a href="#fragen">Fragen</a>
+        <a href="#ablauf">Ablauf</a><a href="#werkstatt">Werkstatt</a><a href="#sortiment">Sortiment</a><a href="#team">Über uns</a><a href="#referenzen">Referenzen</a><a href="#rechner">Preisrechner</a><a href="#anfrage">Anfrage</a><a href="#fragen">Fragen</a>
       </nav>
     </details>
   </div>
@@ -212,7 +212,7 @@
               <div><dt>Optionen</dt><dd>Höhe nach Wunsch bis 26 cm, Sockel mit Namen oder Datum</dd></div>
               <div><dt>Anlass</dt><dd>Hochzeit, Jubiläum, Geburtstag, Abschied im Job</dd></div>
             </dl>
-            <a class="btn btn--s btn--line" href="mailto:info@winheller-3d.com?subject=Anfrage%3A%20Figur&amp;body=Hallo%20Winheller%203D%20Manufaktur%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%3A%20Figur%0A%0AWunschgr%C3%B6%C3%9Fe%3A%0AFarben%20%2F%20Material%3A%0AAnlass%20und%20Wunschtermin%3A%0AMeine%20Idee%3A%0A%0AFotos%20h%C3%A4nge%20ich%20an.%0A%0AViele%20Gr%C3%BC%C3%9Fe%0A">Anfragen</a>
+            <a class="btn btn--s btn--line" href="#rechner" data-motiv="mensch">Preis berechnen</a>
           </div>
         </article>
         <article class="item glass item--flip">
@@ -225,7 +225,7 @@
               <div><dt>Optionen</dt><dd>Figur einzeln oder mit Herrchen, Sockel mit Namen</dd></div>
               <div><dt>Extra</dt><dd>Namensanhänger für das Halsband</dd></div>
             </dl>
-            <a class="btn btn--s btn--line" href="mailto:info@winheller-3d.com?subject=Anfrage%3A%20Haustier-Figur&amp;body=Hallo%20Winheller%203D%20Manufaktur%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%3A%20Haustier-Figur%0A%0AWunschgr%C3%B6%C3%9Fe%3A%0AFarben%20%2F%20Material%3A%0AAnlass%20und%20Wunschtermin%3A%0AMeine%20Idee%3A%0A%0AFotos%20h%C3%A4nge%20ich%20an.%0A%0AViele%20Gr%C3%BC%C3%9Fe%0A">Anfragen</a>
+            <a class="btn btn--s btn--line" href="#rechner" data-motiv="mensch">Preis berechnen</a>
           </div>
         </article>
       </div>
@@ -434,6 +434,78 @@
     </div>
   </section>
 
+  <section class="band band--marmor" id="rechner" aria-labelledby="rechner-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="rechner-h">Figur konfigurieren</h2>
+        <p class="lede">Wähle Motiv, Größe und Extras, der Richtpreis rechnet sich sofort aus. Mit einem Klick geht deine Anfrage per E-Mail an uns. Du bekommst eine Vorschau und dein Angebot, gedruckt wird erst nach deiner Freigabe.</p>
+      </div>
+      <form class="calc glass" id="calc" novalidate>
+        <div class="calc__form">
+          <fieldset class="calc__set">
+            <legend><span>1</span>Was soll es werden?</legend>
+            <div class="calc__opts">
+              <label class="opt"><input type="radio" name="motiv" value="mensch" checked><span><b>Mensch</b><small>eine Person</small></span></label>
+              <label class="opt"><input type="radio" name="motiv" value="paar"><span><b>Paar</b><small>zwei Personen, ein Sockel</small></span></label>
+              <label class="opt"><input type="radio" name="motiv" value="mensch_tier"><span><b>Mensch + Tier</b><small>zusammen auf einem Sockel</small></span></label>
+              <label class="opt"><input type="radio" name="motiv" value="tier"><span><b>Tier</b><small>Hund, Katze, Pferd …</small></span></label>
+              <label class="opt opt--wide"><input type="radio" name="motiv" value="haus"><span><b>Haus</b><small>dein Haus als Modell, mit Sockel und Glaskasten aus Acryl</small></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="calc__set" id="calcSizeSet">
+            <legend><span>2</span>Wie groß?</legend>
+            <div class="calc__size">
+              <input type="range" id="calcH" name="hoehe" min="100" max="200" step="10" value="120" aria-label="Höhe der Figur in Millimetern">
+              <output class="num" id="calcHOut" for="calcH">120 mm</output>
+            </div>
+            <p class="calc__hint">Höhe der Figur mit Sockel, von 100 mm bis 200 mm. Größer geht auf Anfrage.</p>
+          </fieldset>
+          <fieldset class="calc__set" id="calcHausSet" hidden>
+            <legend><span>2</span>Wie groß?</legend>
+            <p class="calc__fix">bis 200 mm breit und 200 mm hoch</p>
+            <p class="calc__hint">Festpreis für Hausmodelle bis zu dieser Größe, mit Sockel und Glaskasten aus Acryl. Größer geht auf Anfrage.</p>
+          </fieldset>
+          <fieldset class="calc__set">
+            <legend><span>3</span>Extras</legend>
+            <label class="check"><input type="checkbox" id="calcName" name="schild"><span>Name personalisiert, auf dem Sockel <em id="calcNamePrice"></em></span></label>
+            <label class="field" id="calcTextWrap" hidden><span>Text für den Sockel</span><input type="text" id="calcText" name="sockeltext" maxlength="40" autocomplete="off" placeholder="z. B. Anna &amp; Tom · 12.06.2027"></label>
+            <div class="count">
+              <span>Gegenstände dazu, z. B. Zaun, Werkzeug, Ball <em id="calcItemPrice"></em></span>
+              <div class="count__ctl"><button type="button" id="calcItemMinus" aria-label="Ein Gegenstand weniger">−</button><output class="num" id="calcItems" aria-live="polite">0</output><button type="button" id="calcItemPlus" aria-label="Ein Gegenstand mehr">+</button></div>
+            </div>
+          </fieldset>
+          <fieldset class="calc__set">
+            <legend><span>4</span>Deine Angaben</legend>
+            <div class="calc__grid">
+              <label class="field"><span>Dein Name</span><input type="text" id="calcWho" name="name" autocomplete="name" maxlength="60"></label>
+              <label class="field"><span>Wunschtermin <i>(optional)</i></span><input type="text" id="calcDate" name="termin" maxlength="40" autocomplete="off" placeholder="z. B. bis 20. Dezember"></label>
+            </div>
+            <label class="field"><span>Wünsche und Details <i>(optional)</i></span><textarea id="calcNote" name="wunsch" rows="3" maxlength="600" placeholder="Kleidung, Pose, Lieblingsdetail …"></textarea></label>
+          </fieldset>
+        </div>
+        <aside class="calc__sum" aria-label="Zusammenfassung">
+          <p class="calc__label">Dein Richtpreis</p>
+          <p class="calc__price num" aria-live="polite">ab <b id="calcPrice">49,90</b> €</p>
+          <dl class="calc__list">
+            <div><dt>Motiv</dt><dd id="sumMotiv">Mensch</dd></div>
+            <div><dt>Größe</dt><dd id="sumH" class="num">120 mm</dd></div>
+            <div><dt>Name</dt><dd id="sumSockel">ohne</dd></div>
+            <div><dt>Gegenstände</dt><dd id="sumItems" class="num">keine</dd></div>
+          </dl>
+          <p class="calc__hint">Richtpreis für ein Stück in Farbe mit Sockel. Den endgültigen Preis nennen wir dir zusammen mit der Vorschau, bevor gedruckt wird.</p>
+          <p class="calc__hint">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmer).</p>
+          <div class="calc__photos">
+            <b>Fotos gehören dazu</b>
+            <p id="calcPhotoHint">Häng sie bitte an die E-Mail an: die ganze Person oder das Tier von vorn, dazu Seite oder Rücken und ein gut ausgeleuchtetes Gesicht.</p>
+          </div>
+          <button class="btn" type="submit">Anfrage per E-Mail senden</button>
+          <button class="btn btn--line" type="button" id="calcCopy">Text kopieren</button>
+          <p class="calc__status" id="calcStatus" role="status"></p>
+        </aside>
+      </form>
+    </div>
+  </section>
+
   <section class="band band--dark on-dark" id="anfrage" aria-labelledby="anfrage-h">
     <div class="backdrop backdrop--anfrage" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap">
@@ -509,6 +581,6 @@
   <div class="wrap foot__base">© <span id="year">2026</span> Winheller 3D Manufaktur</div>
 </footer>
 
-<script src="js/main.js?v=20261102" defer></script>
+<script src="js/main.js?v=20261209" defer></script>
 </body>
 </html>
