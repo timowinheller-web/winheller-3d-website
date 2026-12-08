@@ -790,3 +790,16 @@ footer{view-transition-name:foot}
 .cats--more{margin:var(--s12) 0 0;align-items:center}
 .cats--more span{font-family:var(--f-brand);font-size:var(--t-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--tief);opacity:.7;margin-right:var(--s2)}
 .group--compact:first-child{margin-top:0}
+
+/* Haushaltsartikel mit Festpreis */
+.wares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s12);scroll-margin-top:96px}
+.wares .group__title{grid-column:1/-1;margin-bottom:0}
+.ware{padding:var(--s6);border-radius:22px;display:grid;gap:var(--s3);align-content:start;grid-template-rows:auto 1fr auto}
+.ware h3{font-family:var(--f-head);font-weight:700;text-transform:uppercase;font-size:var(--t-l);line-height:1.05;color:var(--tief);margin:0}
+.ware p{margin:0;font-size:var(--t-s);color:var(--anthrazit)}
+.ware .ware__preis{font-family:var(--f-head);font-weight:700;font-size:28px;color:var(--gold-display)}
+.wares__note{grid-column:1/-1;margin:0;font-size:var(--t-xs);color:var(--stein)}
+.wares__regel{padding:var(--s8)}
+.wares__regel p{max-width:70ch}
+@media (max-width:1000px){.wares{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.wares{gap:var(--s3)}.ware{padding:var(--s4);border-radius:18px}.ware h3{font-size:19px}.ware .ware__preis{font-size:24px}}
