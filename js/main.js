@@ -7,8 +7,11 @@ $('year').textContent = new Date().getFullYear();
 
 /* Alte Sprungmarken der früheren Einzelseite führen auf die neuen Unterseiten */
 (function(){
-  const alt={'#rechner':'preisrechner.html','#anfrage':'kontakt.html','#fragen':'kontakt.html#fragen','#sortiment':'sortiment.html','#s-figuren':'figuren.html','#s-licht':'sortiment.html#licht','#s-namen':'sortiment.html#namen','#s-holz-stein':'sortiment.html#holz-stein','#s-anlaesse':'sortiment.html#anlaesse','#werkstatt':'werkstatt.html','#team':'ueber-uns.html','#referenzen':'ueber-uns.html#referenzen'};
+  const alt={'#rechner':'preisrechner.html','#anfrage':'kontakt.html','#fragen':'kontakt.html#fragen','#sortiment':'sortiment.html','#s-figuren':'figuren.html','#s-licht':'licht.html','#s-namen':'namen.html','#s-holz-stein':'holz-stein.html','#s-anlaesse':'feiern-firmen.html','#werkstatt':'werkstatt.html','#team':'ueber-uns.html','#referenzen':'ueber-uns.html#referenzen'};
   if($('stage') && alt[location.hash]) location.replace(alt[location.hash]);
+  const sub={'sortiment.html#licht':'licht.html','sortiment.html#namen':'namen.html','sortiment.html#holz-stein':'holz-stein.html','sortiment.html#anlaesse':'feiern-firmen.html','sortiment.html#ideen':'ideen.html','figuren.html#tier':'tierfiguren.html','figuren.html#haus':'hausmodelle.html','figuren.html#figur':'figur-nach-foto.html','figuren.html#ablauf':'figur-nach-foto.html#ablauf'};
+  const hier=location.pathname.split('/').pop()+location.hash;
+  if(sub[hier]) location.replace(sub[hier]);
 })();
 
 /* Navigation: Linie erst nach dem Scrollen */

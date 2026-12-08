@@ -12,7 +12,7 @@ Statische Website von Winheller 3D Manufaktur, gehostet über GitHub Pages. Depl
 
 ## Aufbau
 
-Die Website besteht aus Unterseiten: Start (`index.html`), `figuren.html`, `sortiment.html`, `preisrechner.html`, `werkstatt.html`, `ueber-uns.html`, `kontakt.html`, dazu `impressum.html` und `datenschutz.html`.
+Die Website besteht aus Unterseiten: Start (`index.html`), `figuren.html`, `sortiment.html`, `preisrechner.html`, `werkstatt.html`, `ueber-uns.html`, `kontakt.html`, dazu `impressum.html` und `datenschutz.html`. `figuren.html` und `sortiment.html` sind Übersichten mit Kacheln; die Inhalte stehen auf eigenen Seiten (`figur-nach-foto.html`, `tierfiguren.html`, `hausmodelle.html`, `licht.html`, `namen.html`, `holz-stein.html`, `feiern-firmen.html`, `ideen.html`).
 
 Die fertigen Seiten im Hauptordner werden gebaut und nie von Hand geändert:
 
