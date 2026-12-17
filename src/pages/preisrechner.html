@@ -66,7 +66,7 @@ nav: preisrechner
             <label class="field"><span>Wünsche und Details <i>(optional)</i></span><textarea id="calcNote" name="wunsch" rows="3" maxlength="600" placeholder="Kleidung, Pose, Lieblingsdetail …"></textarea></label>
           </fieldset>
         </div>
-        <aside class="calc__sum" aria-label="Zusammenfassung">
+        <aside class="calc__sum" id="calcSum" aria-label="Zusammenfassung">
           <p class="calc__label">Dein Richtpreis</p>
           <p class="calc__price num" aria-live="polite">ab <b id="calcPrice">49,90</b> €</p>
           <dl class="calc__list">
@@ -111,3 +111,4 @@ nav: preisrechner
       </ol>
     </div>
   </section>
+  <div class="calcbar" id="calcBar" hidden><p>Dein Richtpreis<b class="num">ab <span id="calcBarPrice">49,90</span> €</b></p><a class="btn btn--s" href="#calcSum">Zur Anfrage</a></div>

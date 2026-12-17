@@ -91,6 +91,7 @@ if(calc){
   const render=()=>{
     const s=state();
     $('calcPrice').textContent=euro(s.preis);
+    if($('calcBarPrice')) $('calcBarPrice').textContent=euro(s.preis);
     $('calcHOut').textContent=s.mm+' mm';
     $('calcSizeSet').hidden=s.haus; $('calcHausSet').hidden=!s.haus;
     $('sumMotiv').textContent=MOTIVE[s.motiv];
@@ -317,4 +318,10 @@ function initStudio(){
   if(document.readyState==='complete') onLoad(); else addEventListener('load',onLoad,{once:true});
 })();
 
+})();
+
+// Preisleiste am unteren Rand (Handy): sichtbar, solange die Zusammenfassung nicht im Bild ist
+(function(){ const bar=document.getElementById('calcBar'), sum=document.getElementById('calcSum'); if(!bar||!sum||!('IntersectionObserver' in window)) return;
+  bar.hidden=false;
+  new IntersectionObserver(es=>es.forEach(e=>bar.classList.toggle('is-off',e.isIntersecting)),{threshold:.15}).observe(sum);
 })();

@@ -16,6 +16,7 @@ GitHub Pages liefert sie direkt aus. Nie die fertigen Seiten von Hand ändern.
 """
 import hashlib
 import html
+import json
 import pathlib
 import re
 
@@ -43,6 +44,31 @@ def parse(text):
         key, _, value = line.partition(":")
         meta[key.strip()] = value.strip()
     return meta, text[m.end():]
+
+
+def strip(markup):
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", markup))).strip()
+
+
+def page_jsonld(name, body):
+    """Strukturierte Daten je Unterseite: Brotkrumen-Pfad und, wenn vorhanden, die Fragen und Antworten."""
+    graph = []
+    crumb = re.search(r'<nav class="crumb[^"]*"[^>]*>(.*?)</nav>', body, re.S)
+    if crumb:
+        items = [(strip(t), SITE if h == "index.html" else SITE + h) for h, t in re.findall(r'<a href="([^"#]+)">(.*?)</a>', crumb.group(1), re.S)]
+        cur = re.search(r'<span aria-current="page">(.*?)</span>', crumb.group(1), re.S)
+        if cur:
+            items.append((strip(cur.group(1)), SITE + name))
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]})
+    faq = re.findall(r"<details[^>]*><summary>(.*?)</summary>(.*?)</details>", body, re.S)
+    if len(faq) >= 3:
+        graph.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in faq]})
+    if not graph:
+        return ""
+    data = {"@context": "https://schema.org", "@graph": graph}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>\n"
 
 
 HEAD = """<!doctype html>
@@ -92,7 +118,7 @@ def build():
             url=SITE if home else SITE + name,
             robots='<meta name="robots" content="%s">\n' % meta["robots"] if meta.get("robots") else "",
             preload='<link rel="preload" href="img/hero-800.webp" as="image" fetchpriority="high">\n' if home else "",
-            jsonld=jsonld if home else "",
+            jsonld=jsonld if home else page_jsonld(name, body),
             bodyclass="" if home else ' class="sub"',
             v=v,
         )
