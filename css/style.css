@@ -860,3 +860,15 @@ footer{view-transition-name:foot}
   .calcbar b{font-family:var(--f-head);font-weight:700;font-size:26px;letter-spacing:0;text-transform:none;color:#fff;line-height:1.1}
   .calcbar .btn{flex:none}
 }
+/* Echte Aufträge: Fotos aus der Werkstatt */
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}
+.shots--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shot{position:relative;margin:0;aspect-ratio:1/1;overflow:hidden;border-radius:22px;background:#E9E5DE;box-shadow:0 18px 40px -26px rgba(30,30,30,.45)}
+.shot img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease-out)}
+@media (hover:hover){.shot:hover img{transform:scale(1.04)}}
+.shot figcaption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:7px 12px;border-radius:999px;background:rgba(30,30,30,.82);color:#fff;font-size:var(--t-xs);font-weight:500;line-height:1.2}
+.shot--cta{display:grid;align-content:center;gap:var(--s3);padding:var(--s6);background:var(--tief);color:#fff;text-decoration:none}
+.shot--cta b{font-family:var(--f-head);font-weight:700;font-size:clamp(24px,2.4vw,32px);line-height:1;text-transform:uppercase}
+.shot--cta span{font-family:var(--f-head);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+@media (max-width:900px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}.shot{border-radius:16px}}
+@media (max-width:700px){.shots--3{grid-template-columns:repeat(2,minmax(0,1fr))}.shots--3 .shot:first-child{grid-column:1/-1;aspect-ratio:3/2}.shot figcaption{left:8px;bottom:8px;padding:6px 10px}.shot--cta{padding:var(--s4)}}
