@@ -30,7 +30,7 @@ if(!reduce && 'IntersectionObserver' in window){
   let rvPend=false; const rvSweep=()=>{ rvPend=false; document.querySelectorAll('.rv:not(.in)').forEach(el=>{ if(el.getBoundingClientRect().top<innerHeight){ el.classList.add('in'); io.unobserve(el); } }); };
   addEventListener('scroll',()=>{ if(!rvPend){ rvPend=true; requestAnimationFrame(rvSweep); } },{passive:true});
   document.querySelectorAll('.band').forEach(sec=>{
-    sec.querySelectorAll('.head h2, .head .lede, .team__media, .team__text, .flow__step, .stat, .mats, .item, .idea, .mail, .faq > div:first-child, .faq__list, .tile, .teaser__copy, .teaser__prices li, .split__media, .split__copy, .steps li, .closer__in > *, .ref, .calc, .paybar').forEach((el,i)=>{ el.classList.add('rv'); el.style.setProperty('--i',i); io.observe(el); });
+    sec.querySelectorAll('.head h2, .head .lede, .shot, .team__media, .team__text, .flow__step, .stat, .mats, .item, .idea, .mail, .faq > div:first-child, .faq__list, .tile, .teaser__copy, .teaser__prices li, .split__media, .split__copy, .steps li, .closer__in > *, .ref, .calc, .paybar').forEach((el,i)=>{ el.classList.add('rv'); el.style.setProperty('--i',i); io.observe(el); });
   });
 } else document.documentElement.classList.remove('js');
 
@@ -91,6 +91,7 @@ if(calc){
   const render=()=>{
     const s=state();
     $('calcPrice').textContent=euro(s.preis);
+    if($('calcBarPrice')) $('calcBarPrice').textContent=euro(s.preis);
     $('calcHOut').textContent=s.mm+' mm';
     $('calcSizeSet').hidden=s.haus; $('calcHausSet').hidden=!s.haus;
     $('sumMotiv').textContent=MOTIVE[s.motiv];
@@ -317,4 +318,27 @@ function initStudio(){
   if(document.readyState==='complete') onLoad(); else addEventListener('load',onLoad,{once:true});
 })();
 
+})();
+
+// Rondell mit Produktbeispielen: Pfeile, sanftes Weiterlaufen, Pause bei Berührung
+document.querySelectorAll('[data-rondell]').forEach(r=>{
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const track=r.querySelector('.rondell__track'), nav=r.querySelector('.rondell__nav'); if(!track||!nav) return;
+  const btns=[...nav.querySelectorAll('button')], max=()=>track.scrollWidth-track.clientWidth;
+  const step=()=>{ const c=track.firstElementChild; return c ? c.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0) : track.clientWidth; };
+  const go=d=>track.scrollBy({left:d*step()*Math.max(1,Math.floor(track.clientWidth/step())),behavior:reduce?'auto':'smooth'});
+  const sync=()=>{ btns[0].disabled=track.scrollLeft<=2; btns[1].disabled=track.scrollLeft>=max()-2; nav.hidden=max()<=2; };
+  btns.forEach(b=>b.addEventListener('click',()=>{ stop(); go(+b.dataset.dir); }));
+  track.addEventListener('scroll',sync,{passive:true}); addEventListener('resize',sync); sync();
+  let timer=0, seen=false; const stop=()=>{ clearInterval(timer); timer=0; };
+  const start=()=>{ if(reduce||timer||!seen) return; timer=setInterval(()=>{ if(track.scrollLeft>=max()-2) track.scrollTo({left:0,behavior:'smooth'}); else track.scrollBy({left:step(),behavior:'smooth'}); },3800); };
+  ['pointerenter','pointerdown','focusin','touchstart'].forEach(ev=>r.addEventListener(ev,stop,{passive:true}));
+  r.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') start(); });
+  if('IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(e=>{ seen=e.isIntersecting; seen?start():stop(); }),{threshold:.4}).observe(r);
+});
+
+// Preisleiste am unteren Rand (Handy): sichtbar, solange die Zusammenfassung nicht im Bild ist
+(function(){ const bar=document.getElementById('calcBar'), sum=document.getElementById('calcSum'); if(!bar||!sum||!('IntersectionObserver' in window)) return;
+  bar.hidden=false;
+  new IntersectionObserver(es=>es.forEach(e=>bar.classList.toggle('is-off',e.isIntersecting)),{threshold:.15}).observe(sum);
 })();

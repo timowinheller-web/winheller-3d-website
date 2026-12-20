@@ -803,3 +803,84 @@ footer{view-transition-name:foot}
 .wares__regel p{max-width:70ch}
 @media (max-width:1000px){.wares{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.wares{gap:var(--s3)}.ware{padding:var(--s4);border-radius:18px}.ware h3{font-size:19px}.ware .ware__preis{font-size:24px}}
+
+/* ===== Feinschliff Dezember 2026 ===== */
+/* Ersatzschriften in passender Breite: Text springt nicht, wenn die Webschrift nachlädt */
+@font-face{font-family:"Barlow Fallback";src:local("Arial"),local("Helvetica Neue"),local("Roboto"),local("Liberation Sans");size-adjust:95%}
+@font-face{font-family:"Barlow Condensed Fallback";src:local("Arial"),local("Helvetica Neue"),local("Roboto"),local("Liberation Sans");size-adjust:68%}
+@font-face{font-family:"Montserrat Fallback";src:local("Arial"),local("Helvetica Neue"),local("Roboto"),local("Liberation Sans");size-adjust:106%}
+:root{
+  --f-head:'Barlow Condensed','Barlow Condensed Fallback','Arial Narrow',sans-serif;
+  --f-body:'Barlow','Barlow Fallback',system-ui,sans-serif;
+  --f-brand:'Montserrat','Montserrat Fallback',system-ui,sans-serif;
+}
+/* Kopfzeile: kein Doppelabstand in „Preis berechnen“ */
+.nav__cta{gap:0}
+/* Produktseite mit einem Hauptprodukt: Bild und Text nebeneinander, volle Breite */
+.group--solo{grid-template-columns:1fr}
+.group--solo .item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s12);align-items:center;padding:var(--s4)}
+.group--solo .item__media{aspect-ratio:1/1;border-radius:20px}
+.group--solo .item__media--land{aspect-ratio:4/3}
+.group--solo .item__body,.group--solo .item--flip .item__body{padding:var(--s6) var(--s8) var(--s6) 0;gap:var(--s6)}
+.group--solo .item p{font-size:var(--t-m)}
+.group--solo .item__facts div{grid-template-columns:110px 1fr;gap:var(--s4);padding:12px 0}
+.item__price{font-family:var(--f-head);font-weight:600;font-size:var(--t-l);letter-spacing:.04em;text-transform:uppercase;color:var(--gold-display);margin:0}
+.item__price b{font-weight:700;font-size:clamp(40px,4.4vw,56px);line-height:1;color:var(--tief);margin-left:.15em;text-transform:none;letter-spacing:0}
+@media (max-width:860px){
+  .group--solo .item{grid-template-columns:1fr;gap:var(--s4);padding:var(--s3)}
+  .group--solo .item__media{aspect-ratio:4/3;border-radius:18px}
+  .group--solo .item__body,.group--solo .item--flip .item__body{padding:var(--s2) var(--s3) var(--s4);gap:var(--s4)}
+  .group--solo .item .btn{justify-self:stretch}
+}
+/* Ablauf: Schritte nummeriert, Knöpfe darunter */
+.flow{counter-reset:schritt}
+.flow__step{counter-increment:schritt}
+.flow__step h3{display:flex;align-items:center;gap:12px}
+.flow__step h3::before{content:counter(schritt);flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--tief);font-size:18px;line-height:1}
+.flow__more{display:flex;flex-wrap:wrap;gap:var(--s3);margin:var(--s12) 0 0}
+/* Kontakt: E-Mail-Adresse bleibt in einer Zeile */
+.mailbig{font-size:clamp(19px,2.15vw,27px);overflow-wrap:normal;white-space:nowrap}
+@media (max-width:380px){.mailbig{font-size:17px}}
+/* Werkstatt: Kennzahlen und Bilder ohne Lücke */
+@media (min-width:901px){
+  .werk{grid-template-areas:"a b" "a d" "c d";grid-template-rows:auto auto auto;align-items:start}
+}
+/* Handy: Links im Fuß und im Pfad bequem antippbar */
+@media (max-width:700px){
+  .foot__col a{display:flex;align-items:center;min-height:44px}
+  .crumb a{display:inline-flex;align-items:center;min-height:44px}
+}
+/* Preisrechner am Handy: Preis bleibt unten sichtbar */
+.calcbar{display:none}
+@media (max-width:900px){
+  .calcbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--tief);color:#E9E6E0;box-shadow:0 -10px 30px -12px rgba(0,0,0,.5);transition:transform .3s var(--ease-out)}
+  .calcbar[hidden]{display:none}
+  .calcbar.is-off{transform:translateY(110%)}
+  .calcbar p{margin:0;display:grid;font-family:var(--f-brand);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .calcbar b{font-family:var(--f-head);font-weight:700;font-size:26px;letter-spacing:0;text-transform:none;color:#fff;line-height:1.1}
+  .calcbar .btn{flex:none}
+}
+/* Echte Aufträge: Fotos aus der Werkstatt */
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}
+.shots--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shot{position:relative;margin:0;aspect-ratio:1/1;overflow:hidden;border-radius:22px;background:#E9E5DE;box-shadow:0 18px 40px -26px rgba(30,30,30,.45)}
+.shot img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease-out)}
+@media (hover:hover){.shot:hover img{transform:scale(1.04)}}
+.shot figcaption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:7px 12px;border-radius:999px;background:rgba(30,30,30,.82);color:#fff;font-size:var(--t-xs);font-weight:500;line-height:1.2}
+.shot--cta{display:grid;align-content:center;gap:var(--s3);padding:var(--s6);background:var(--tief);color:#fff;text-decoration:none}
+.shot--cta b{font-family:var(--f-head);font-weight:700;font-size:clamp(24px,2.4vw,32px);line-height:1;text-transform:uppercase}
+.shot--cta span{font-family:var(--f-head);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+/* Rondell: Produktbeispiele zum seitlichen Durchblättern */
+.rondell{position:relative}
+.rondell__track{display:flex;gap:var(--s4);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-block:4px 28px;margin-bottom:-12px;border-radius:22px}
+.rondell__track::-webkit-scrollbar{display:none}
+.rondell__track .shot{flex:0 0 clamp(230px,23.4vw,292px);scroll-snap-align:start}
+.rondell__nav{display:flex;justify-content:flex-end;gap:var(--s3);margin-top:var(--s4)}
+.rondell__nav[hidden]{display:none}
+.rondell__btn{appearance:none;border:0;cursor:pointer;width:48px;height:48px;border-radius:999px;background:var(--tief);color:#fff;font-size:20px;line-height:1;transition:background-color .2s ease,opacity .2s ease,transform .16s var(--ease-out)}
+.rondell__btn:disabled{opacity:.3;cursor:default}
+.rondell__btn:active:not(:disabled){transform:scale(.94)}
+@media (hover:hover){.rondell__btn:hover:not(:disabled){background:var(--gold);color:var(--tief)}}
+@media (max-width:700px){.rondell__track{gap:var(--s3);margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;border-radius:0}.rondell__track .shot{flex-basis:72vw}}
+@media (max-width:900px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}.shot{border-radius:16px}}
+@media (max-width:700px){.shots--3{grid-template-columns:repeat(2,minmax(0,1fr))}.shots--3 .shot:first-child{grid-column:1/-1;aspect-ratio:3/2}.shot figcaption{left:8px;bottom:8px;padding:6px 10px}.shot--cta{padding:var(--s4)}}
