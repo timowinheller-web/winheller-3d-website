@@ -320,6 +320,23 @@ function initStudio(){
 
 })();
 
+// Rondell mit Produktbeispielen: Pfeile, sanftes Weiterlaufen, Pause bei Berührung
+document.querySelectorAll('[data-rondell]').forEach(r=>{
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const track=r.querySelector('.rondell__track'), nav=r.querySelector('.rondell__nav'); if(!track||!nav) return;
+  const btns=[...nav.querySelectorAll('button')], max=()=>track.scrollWidth-track.clientWidth;
+  const step=()=>{ const c=track.firstElementChild; return c ? c.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0) : track.clientWidth; };
+  const go=d=>track.scrollBy({left:d*step()*Math.max(1,Math.floor(track.clientWidth/step())),behavior:reduce?'auto':'smooth'});
+  const sync=()=>{ btns[0].disabled=track.scrollLeft<=2; btns[1].disabled=track.scrollLeft>=max()-2; nav.hidden=max()<=2; };
+  btns.forEach(b=>b.addEventListener('click',()=>{ stop(); go(+b.dataset.dir); }));
+  track.addEventListener('scroll',sync,{passive:true}); addEventListener('resize',sync); sync();
+  let timer=0, seen=false; const stop=()=>{ clearInterval(timer); timer=0; };
+  const start=()=>{ if(reduce||timer||!seen) return; timer=setInterval(()=>{ if(track.scrollLeft>=max()-2) track.scrollTo({left:0,behavior:'smooth'}); else track.scrollBy({left:step(),behavior:'smooth'}); },3800); };
+  ['pointerenter','pointerdown','focusin','touchstart'].forEach(ev=>r.addEventListener(ev,stop,{passive:true}));
+  r.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') start(); });
+  if('IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(e=>{ seen=e.isIntersecting; seen?start():stop(); }),{threshold:.4}).observe(r);
+});
+
 // Preisleiste am unteren Rand (Handy): sichtbar, solange die Zusammenfassung nicht im Bild ist
 (function(){ const bar=document.getElementById('calcBar'), sum=document.getElementById('calcSum'); if(!bar||!sum||!('IntersectionObserver' in window)) return;
   bar.hidden=false;

@@ -870,5 +870,17 @@ footer{view-transition-name:foot}
 .shot--cta{display:grid;align-content:center;gap:var(--s3);padding:var(--s6);background:var(--tief);color:#fff;text-decoration:none}
 .shot--cta b{font-family:var(--f-head);font-weight:700;font-size:clamp(24px,2.4vw,32px);line-height:1;text-transform:uppercase}
 .shot--cta span{font-family:var(--f-head);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+/* Rondell: Produktbeispiele zum seitlichen Durchblättern */
+.rondell{position:relative}
+.rondell__track{display:flex;gap:var(--s4);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-block:4px 28px;margin-bottom:-12px;border-radius:22px}
+.rondell__track::-webkit-scrollbar{display:none}
+.rondell__track .shot{flex:0 0 clamp(230px,23.4vw,292px);scroll-snap-align:start}
+.rondell__nav{display:flex;justify-content:flex-end;gap:var(--s3);margin-top:var(--s4)}
+.rondell__nav[hidden]{display:none}
+.rondell__btn{appearance:none;border:0;cursor:pointer;width:48px;height:48px;border-radius:999px;background:var(--tief);color:#fff;font-size:20px;line-height:1;transition:background-color .2s ease,opacity .2s ease,transform .16s var(--ease-out)}
+.rondell__btn:disabled{opacity:.3;cursor:default}
+.rondell__btn:active:not(:disabled){transform:scale(.94)}
+@media (hover:hover){.rondell__btn:hover:not(:disabled){background:var(--gold);color:var(--tief)}}
+@media (max-width:700px){.rondell__track{gap:var(--s3);margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;border-radius:0}.rondell__track .shot{flex-basis:72vw}}
 @media (max-width:900px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}.shot{border-radius:16px}}
 @media (max-width:700px){.shots--3{grid-template-columns:repeat(2,minmax(0,1fr))}.shots--3 .shot:first-child{grid-column:1/-1;aspect-ratio:3/2}.shot figcaption{left:8px;bottom:8px;padding:6px 10px}.shot--cta{padding:var(--s4)}}
