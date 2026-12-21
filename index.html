@@ -21,7 +21,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="css/fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="css/fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2d0e56ad">
+<link rel="stylesheet" href="css/style.css?v=01f0abeb">
 <link rel="preload" href="img/hero-800.webp" as="image" fetchpriority="high">
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__rv)document.documentElement.classList.remove('js')},2500)</script>
 <script type="application/ld+json">
@@ -146,6 +146,41 @@
     </div>
   </section>
 
+  <section class="band band--tight" id="fuer-dich" aria-labelledby="fuer-dich-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="fuer-dich-h">Was ist dir wichtig?</h2>
+        <p class="lede">Jeder kauft anders. Such dir aus, wo du einsteigen willst.</p>
+      </div>
+      <ul class="kompass">
+        <li class="kompass__card kompass__card--tempo glass">
+          <p class="kompass__k">Schnell entschieden</p>
+          <h3>Preis in einer Minute</h3>
+          <p>Motiv wählen, Größe einstellen, Richtpreis sehen. Ein Klick, und deine Anfrage ist bei uns.</p>
+          <a class="kompass__go" href="preisrechner.html">Zum Preisrechner <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="kompass__card kompass__card--wow glass">
+          <p class="kompass__k">Etwas Besonderes</p>
+          <h3>Ein Geschenk, über das man spricht</h3>
+          <p>Mit dem Hund im Arm, auf dem Pony, vor der Bühne: Wir drucken die Szene, die es nur bei euch gibt.</p>
+          <a class="kompass__go" href="#echt">Echte Aufträge ansehen <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="kompass__card kompass__card--herz glass">
+          <p class="kompass__k">Persönlich und sicher</p>
+          <h3>Ein Mensch, der zuhört</h3>
+          <p>Volker begleitet dich vom Foto bis zur Geschenkbox. Gedruckt wird erst, wenn dir die Vorschau gefällt.</p>
+          <a class="kompass__go" href="#ansprechpartner">Volker kennenlernen <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="kompass__card kompass__card--fakt glass">
+          <p class="kompass__k">Genau wissen</p>
+          <h3>Alle Fakten offen</h3>
+          <p>Material, Größen, Preise je Zentimeter, Ablauf und Antworten auf häufige Fragen. Nichts Kleingedrucktes.</p>
+          <a class="kompass__go" href="#fakten">Fakten auf einen Blick <span aria-hidden="true">→</span></a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <section class="band" id="auswahl" aria-labelledby="auswahl-h">
     <div class="wrap">
       <div class="head">
@@ -245,10 +280,36 @@
     </div>
   </section>
 
+  <section class="band band--marmor" id="ansprechpartner" aria-labelledby="ansprechpartner-h">
+    <div class="wrap duo">
+      <div class="duo__person glass">
+        <figure class="duo__img"><img src="img/team/volker-winheller-400.webp" srcset="img/team/volker-winheller-400.webp 400w, img/team/volker-winheller-800.webp 800w" sizes="160px" alt="Volker Winheller, Inhaber der Winheller 3D Manufaktur" width="400" height="500" loading="lazy"></figure>
+        <div>
+          <p class="kompass__k">Dein Ansprechpartner</p>
+          <h2 id="ansprechpartner-h">Volker Winheller</h2>
+          <p>Bei uns sprichst du nicht mit einem Callcenter, sondern mit dem Inhaber. Volker bespricht deine Idee, schickt dir die Vorschau und ändert sie, bis sie passt. Erst dann wird gedruckt.</p>
+          <p class="duo__btns"><a class="btn btn--s" href="tel:+4915162631840">Anrufen</a><a class="btn btn--s btn--line" href="mailto:info@winheller-3d.com?subject=Anfrage%20an%20Volker%20Winheller">E-Mail schreiben</a><a class="duo__more" href="ueber-uns.html">Mehr über uns</a></p>
+        </div>
+      </div>
+      <div class="duo__facts" id="fakten">
+        <p class="kompass__k">Auf einen Blick</p>
+        <h2>Die Fakten zur Figur</h2>
+        <dl class="fakten">
+          <div><dt>Preis</dt><dd>Menschen ab <b><span data-preis="mensch">37,90</span> €</b>, Tiere ab <b><span data-preis="tier">29,90</span> €</b>, jeder Zentimeter transparent im <a href="preisrechner.html">Preisrechner</a></dd></div>
+          <div><dt>Größe</dt><dd>10 bis 26 cm, allein, als Paar oder als Familie</dd></div>
+          <div><dt>Material</dt><dd>PLA matt, direkt in bis zu 8 Farben gedruckt, ohne Bemalen</dd></div>
+          <div><dt>Sicherheit</dt><dd>Du siehst eine Vorschau und gibst sie frei, bevor gedruckt wird</dd></div>
+          <div><dt>Lieferung</dt><dd>In der Geschenkbox, Abholung in Reichshof oder Versand</dd></div>
+          <div><dt>Fragen</dt><dd><a href="kontakt.html#fragen">Alle Antworten zu Fotos, Vorschau, Versand und Bezahlung</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
   <section class="band band--dark on-dark closer">
     <div class="backdrop backdrop--anfrage" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap closer__in">
-      <div><h2>Schick uns dein Foto.</h2><p class="lede">Du bekommst eine Vorschau und dein Angebot. Gedruckt wird erst nach deiner Freigabe.</p></div>
+      <div><h2>Schick uns dein Foto.</h2><p class="lede">Du bekommst eine Vorschau und dein Angebot. Gedruckt wird erst nach deiner Freigabe.</p><p class="closer__tel">Lieber persönlich? Ruf Volker an: <a href="tel:+4915162631840">0151 62631840</a></p></div>
       <div class="closer__btns"><a class="btn" href="preisrechner.html">Preis berechnen</a><a class="btn btn--line" href="kontakt.html">Kontakt aufnehmen</a></div>
     </div>
   </section>
@@ -285,6 +346,6 @@
   <div class="wrap foot__base">© <span id="year">2026</span> Winheller 3D Manufaktur</div>
 </footer>
 
-<script src="js/main.js?v=2d0e56ad" defer></script>
+<script src="js/main.js?v=01f0abeb" defer></script>
 </body>
 </html>

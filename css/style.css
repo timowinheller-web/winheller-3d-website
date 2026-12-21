@@ -884,3 +884,40 @@ footer{view-transition-name:foot}
 @media (max-width:700px){.rondell__track{gap:var(--s3);margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;border-radius:0}.rondell__track .shot{flex-basis:72vw}}
 @media (max-width:900px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}.shot{border-radius:16px}}
 @media (max-width:700px){.shots--3{grid-template-columns:repeat(2,minmax(0,1fr))}.shots--3 .shot:first-child{grid-column:1/-1;aspect-ratio:3/2}.shot figcaption{left:8px;bottom:8px;padding:6px 10px}.shot--cta{padding:var(--s4)}}
+
+/* ===== Motivkompass: vier Einstiege, Ansprechpartner, Fakten ===== */
+.kompass{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.kompass__card{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px 22px 22px;border-radius:22px;border-top:4px solid var(--k,var(--gold))}
+.kompass__card--tempo{--k:#C8553D}
+.kompass__card--wow{--k:var(--gold)}
+.kompass__card--herz{--k:#5E8C61}
+.kompass__card--fakt{--k:#3F6E9A}
+.kompass__card h3{margin:0;font-family:var(--f-head);font-size:clamp(21px,1.7vw,25px);line-height:1.15}
+.kompass__card p{margin:0}
+.kompass__k{margin:0;font-family:var(--f-brand);font-weight:500;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-text)}
+.kompass__go{margin-top:auto;padding-top:6px;font-family:var(--f-head);font-weight:700;letter-spacing:.03em;color:var(--tief);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.kompass__go::after{content:"";position:absolute;inset:0}
+.kompass__go span{color:var(--k);transition:transform .2s var(--ease-out)}
+@media (hover:hover){.kompass__card:hover .kompass__go span{transform:translateX(4px)}}
+.kompass__card:focus-within{outline:2px solid var(--gold-text);outline-offset:3px}
+.kompass__go:focus-visible{outline:0}
+@media (max-width:1000px){.kompass{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.kompass{grid-template-columns:1fr;gap:12px}.kompass__card{padding:20px 18px 16px}}
+
+.duo{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+.duo__person{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:26px;border-radius:22px;align-items:start}
+.duo__img{margin:0;border-radius:16px;overflow:hidden;aspect-ratio:4/5}
+.duo__img img{width:100%;height:100%;object-fit:cover}
+.duo h2{margin:6px 0 12px;font-size:clamp(26px,2.6vw,36px)}
+.duo__person p{margin:0 0 14px}
+.duo__btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.duo__more{color:var(--gold-text);font-weight:600;min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
+.fakten{margin:0;display:grid;gap:0;border-top:1px solid rgba(58,57,57,.15)}
+.fakten>div{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid rgba(58,57,57,.15)}
+.fakten dt{font-family:var(--f-head);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:14px;color:var(--gold-text);padding-top:2px}
+.fakten dd{margin:0}
+.fakten a{color:var(--tief);text-decoration-color:var(--gold);text-underline-offset:3px}
+@media (max-width:900px){.duo{grid-template-columns:1fr}}
+@media (max-width:520px){.duo__person{grid-template-columns:1fr;padding:20px}.duo__img{max-width:150px}.fakten>div{grid-template-columns:1fr;gap:2px}}
+.closer__tel{margin:12px 0 0;color:rgba(243,241,237,.78)}
+.closer__tel a{color:var(--gold);font-weight:600;white-space:nowrap}
