@@ -266,7 +266,7 @@ def s_scan():
     v,f,c=laden('oskar');m=figmat('scan',scan=True);o=obj('o',meshdata(v,f,c,m))
     wm=mat('draht',GOLD,emit=.95,ecol=(1,.50,.14));n=N(wm);hv=n.new('ShaderNodeValue');hv.name='H';z=n.z()[2];tr=n.new('ShaderNodeBsdfTransparent');mx=n.new('ShaderNodeMixShader')
     n.link(n.math('GREATER_THAN',z,hv.outputs[0]),mx.inputs[0]);n.link(tr.outputs[0],mx.inputs[1]);n.link(n.b.outputs[0],mx.inputs[2]);n.link(mx.outputs[0],n.out.inputs[0])
-    w=obj('w',meshdata(v,f,None,wm));d=w.modifiers.new('d','DECIMATE');d.ratio=.0095;wf=w.modifiers.new('w','WIREFRAME');wf.thickness=.0034;wf.use_even_offset=False
+    w=obj('w',meshdata(v,f,None,wm));d=w.modifiers.new('d','DECIMATE');d.ratio=.0042;wf=w.modifiers.new('w','WIREFRAME');wf.thickness=.0030;wf.use_even_offset=False
     bo=mat('boden',lin('1B1B1D'),.22);box((30,30,.1),(0,0,-.05),bo,bev=0)
     rg=mat('ring',GOLD,emit=5,ecol=(1,.56,.18))
     for r in(.62,.70): dreh([(r,.0),(r+.006,.0),(r+.006,.004),(r,.004),(r,0)],rg,n=160)
