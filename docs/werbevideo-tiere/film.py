@@ -328,11 +328,11 @@ def s_name():
     return up
 def gruppe(m):
     H=mat('creme',lin('EFE7D8'),.45);T=mat('txr',lin('A34A1C'),.4);W=mat('txw',lin('F4EFE6'),.4);G=mat('txg',GOLD,.3,.6);N_=mat('grau',lin('3A3939'),.45)
-    return dict(jordan=sockel('jordan','JORDAN',SCHW(),T,1.02,1.62,m=m,oy=.10,ts=.25),katze=sockel('katze','MINKA',N_,G,.80,1.06,m=m,oy=.12,ts=.21),
-        pony=sockel('pony','LUNA',mat('gruen',lin('4B5A3C'),.5),W,.80,1.90,m=m,oy=.14,ts=.24),oskar=sockel('oskar','OSKAR',BRAUN(),W,1.02,1.40,m=m,oy=.16,ts=.27))
+    return dict(rocky=sockel('rocky','ROCKY',SCHW(),T,.84,1.34,m=m,oy=.13,ts=.25),katze=sockel('katze','MINKA',N_,G,.80,1.06,m=m,oy=.12,ts=.21),
+        pony=sockel('pony','LUNA',mat('gruen',lin('4B5A3C'),.5),W,.80,2.34,m=m,oy=.15,ts=.24),oskar=sockel('oskar','OSKAR',BRAUN(),W,1.02,1.40,m=m,oy=.16,ts=.27))
 def s_gruppe():
     studio();g=gruppe(figmat('fig'))
-    for k,(x,y,r) in dict(jordan=(-2.45,.1,-7),katze=(-.80,-.05,-9),pony=(.92,.30,-20),oskar=(2.45,.05,-6)).items():
+    for k,(x,y,r) in dict(rocky=(-2.45,.1,-7),katze=(-.80,-.05,-9),pony=(.92,.30,-20),oskar=(2.45,.05,-6)).items():
         e=g[k][0];e.location=(x,y,0);e.rotation_euler[2]=math.radians(r)
     X=[-2.45,-.80,.80,2.45]
     def up(f):
@@ -342,7 +342,7 @@ def s_gruppe():
 def s_fotos():
     studio();r=mat('rahmen',lin('232325'),.3);g=mat('gk',GOLD,.22,1);A=[]
     box((4,.12,5),(0,.62,2.4),mat('tafel',lin('2A2A2C'),.6),bev=.02);zz=2.74
-    for i,(d,cr) in enumerate((('zwei-hunde',(.12,.325,.88,.715)),('jordan',(.24,.24,.82,.80)),('jordan-oskar',(.13,.30,.81,.865)))):
+    for i,(d,cr) in enumerate((('zwei-hunde',(.12,.325,.88,.715)),('terrier',(.08,.165,1.0,.595)),('jordan-oskar',(.13,.30,.81,.865)))):
         im=bpy.data.images.load(f'{ROOT}/docs/bilder-quellen/echt/{d}.jpg');iw,ih=im.size;x0,y0,x1,y1=cr;W=1.08;HH=W*((y1-y0)*ih)/((x1-x0)*iw)
         zz-=HH+.175;e=obj('f',None,(0,.50,zz));box((W+.12,.05,HH+.12),(0,.03,HH/2+.06),r,e,bev=.012);box((W+.03,.012,HH+.03),(0,.0,HH/2+.06),g,e,bev=.003)
         me=meshdata([(-W/2,-.008,.06),(W/2,-.008,.06),(W/2,-.008,.06+HH),(-W/2,-.008,.06+HH)],[(0,1,2,3)],smooth=False);uv=me.uv_layers.new(name='u')
@@ -357,7 +357,7 @@ def s_fotos():
     return up
 def s_ende():
     studio();g=gruppe(figmat('fig'))
-    for k,(x,y,r,s) in dict(pony=(.62,1.45,-24,.95),oskar=(-.52,1.55,8,.95),jordan=(.54,-.92,-8,.84),katze=(-.66,-.98,8,.86)).items():
+    for k,(x,y,r,s) in dict(pony=(.68,1.85,-20,.95),oskar=(-.50,1.62,8,1.0),rocky=(.60,-.88,-10,.84),katze=(-.62,-.90,8,.80)).items():
         e=g[k][0];e.location=(x,y,0);e.rotation_euler[2]=math.radians(r);e.scale=(s,)*3
     G=mat('logo',GOLD,.24,1);lo=obj('logo',None,(0,1.6,2.62))
     for p in ([(0,0),(54,0),(109.5,84.1),(82.5,125.0)],[(105,0),(161,0),(242.6,123.6),(214.6,166.1)],[(136.2,68.5),(159.2,103.4),(113.8,172.3),(90.7,137.4)],[(301.3,0),(329,0),(251.0,118.2),(237.2,97.2)],[(223.3,0),(251.6,0),(212.3,59.5),(198.2,38.1)]):
