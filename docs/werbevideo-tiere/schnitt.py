@@ -13,11 +13,11 @@ GO=(222,174,88);WE=(255,255,255);ST=(222,216,206)
 eo=lambda t:1-(1-min(max(t,0),1))**3
 # Szene: (Start-, Endbild, y, Zeilen[(Text, Schrift, Farbe)])
 TX=dict(scan=[(6,76,190,[('Aus deinem Foto',HD(128),WE),('wird ein 3D-Modell.',HD(128),GO)])],
- druck=[(6,92,150,[('Schicht für Schicht',HD(128),WE),('gedruckt.',HD(128),GO)])],
+ druck=[(6,62,110,[('Schicht für Schicht',HD(128),WE),('gedruckt.',HD(128),GO)])],
  name=[(10,78,140,[('Mit Namen',HD(128),WE),('auf dem Sockel.',HD(128),GO)])],
  gruppe=[(6,97,150,[('Hund, Katze, Pferd.',HD(136),WE),('In den echten Farben.',BD(54),ST)])],
  fotos=[(8,73,130,[('Echte Figuren',HD(128),WE),('aus unserer Werkstatt.',BD(56),GO)])],
- ende=[(14,999,480,[('Dein Tier als Figur.',HD(140),WE)]),(24,999,640,[('Foto schicken, Vorschau bekommen.',BD(48),ST)]),(34,999,728,[('winheller-3d.com',HD(92),GO)])])
+ ende=[(14,999,496,[('Dein Tier als Figur.',HD(140),WE)]),(24,999,664,[('Foto schicken, Vorschau bekommen.',BD(48),ST)]),(34,999,744,[('winheller-3d.com',HD(92),GO)])])
 def zeile(im,t,f,col,y,k,aus):
     """Zeile schiebt sich hinter einer Kante hoch"""
     b=f.getbbox(t);w=b[2]-b[0];h=int(f.size*1.22);L=Image.new('RGBA',(w+40,h+20),(0,0,0,0));d=ImageDraw.Draw(L)
@@ -39,7 +39,7 @@ def bild(ordner,s,f):
         for i,(t,fo,c) in enumerate(Z): y+=zeile(im,t,fo,c,y,(f-A-i*5)/14,min(1,(E-f)/7))*(.90 if fo.size>100 else 1)
     if s=='ende':
         k=eo((f-10)/16)
-        if k>0:zeile(im,'WINHELLER 3D MANUFAKTUR',BR(40),WE,418,k,k)
+        if k>0:zeile(im,'WINHELLER 3D MANUFAKTUR',BR(40),WE,436,k,k)
     return im.convert('RGB')
 if __name__=='__main__':
     o,ton,ziel=sys.argv[1:4]
