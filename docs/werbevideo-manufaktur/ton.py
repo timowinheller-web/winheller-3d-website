@@ -2,7 +2,7 @@
 Aufruf: python ton.py <ziel.wav>"""
 import numpy as np,sys,wave
 from scipy.signal import butter,sosfilt,lfilter
-SR=48000;FPS=25;D=dict(makro=92,druck=115,figur=92,galerie=115,licht=92,ende=161)
+SR=48000;FPS=25;D=dict(makro=184,druck=230,figur=92,galerie=115,licht=92,ende=161)
 T0={};a=0
 for k,v in D.items():T0[k]=a/FPS;a+=v
 L=a/FPS;n=int(L*SR);M=np.zeros((n,2));R=np.random.default_rng(3)

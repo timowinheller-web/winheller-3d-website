@@ -3,7 +3,7 @@ Aufruf: python film.py <meshordner> <zielordner> <szene> [bild ...]   szene: mak
 Umgebung: SKALA=100 (Prozent von 1080x1920), SPP=40. Vorhandene Bilder werden übersprungen."""
 import sys,os
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/../werbevideo-tiere/film.py').read().split('# ---------- Szenen')[0])
-DAUER=dict(makro=92,druck=115,figur=92,galerie=115,licht=92,ende=161)   # Schnitte liegen auf dem Takt (23 Bilder je Schlag)
+DAUER=dict(makro=184,druck=230,figur=92,galerie=115,licht=92,ende=161)   # Schnitte liegen auf dem Takt (23 Bilder je Schlag)
 FIG=lambda:laden('figur',False);DRA=lambda:laden('drache',False)
 WEISS=lambda:mat('weiss',lin('F4EFE6'),.4);DUNKEL=lambda:mat('anth',lin('2B2B2D'),.42);GOLDM=lambda:mat('gold',GOLD,.26,1)
 def netz(n,m,loc=(0,0,0),par=None,s=1,rz=0):
@@ -55,14 +55,14 @@ def druckbild(ST,v,f,c,h,m,anteil=None,bead=False):
 def s_makro():
     v,f,c=FIG();P=Drucker();werkstatt();m=druckteile(True);ST=dict(o=[]);h0=round(.60/LH)
     def up(f_):
-        t=f_/91;u=.10+t*1.85;k=int(u);h=(h0+k)*LH;p=druckbild(ST,v,f,c,h,m,u-k,True);P.setze((p[0],p[1],h+LH*1.0))
+        t=f_/182;u=.10+t*1.85;k=int(u);h=(h0+k)*LH;p=druckbild(ST,v,f,c,h,m,u-k,True);P.setze((p[0],p[1],h+LH*1.0))
         kamera(kreis((0,.05),1.50-.20*t,-32+22*t,h+.42-.10*t),(p[0]*.38,.02+p[1]*.2,h+.06),29,1.6,(p[0]*.5,p[1]*.6-.05,h))
     return up
 def s_druck():
     roh=FIG();P=Drucker();werkstatt();m=druckteile(False);ST=dict(o=[])
     def up(f_):
-        t=f_/114;w=ease(min(t/.86,1))*.35+min(t/.86,1)*.65;h=max(round(w*1.06/LH),2)*LH
-        p=druckbild(ST,*roh,min(h,1.045),m,(f_*.083)%1)
+        t=f_/228;w=ease(min(t/.86,1))*.35+min(t/.86,1)*.65;h=max(round(w*1.06/LH),2)*LH
+        p=druckbild(ST,*roh,min(h,1.045),m,(f_*.0415)%1)
         if p is not None:ST['p']=p
         p=ST.get('p',(0,0,0));e=ease((t-.86)/.12);H=min(h,1.045)+LH*.3
         P.setze((p[0]*(1-e)+.75*e,p[1]*(1-e)+.1*e,H+.32*e))

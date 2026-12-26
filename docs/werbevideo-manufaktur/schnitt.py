@@ -2,7 +2,7 @@
 import sys,os,subprocess,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 HIER=os.path.dirname(os.path.abspath(__file__));FO=os.path.dirname(HIER)+'/werbevideo/fonts/'
-W,H,FPS=1080,1920,25;D=dict(makro=92,druck=115,figur=92,galerie=115,licht=92,ende=161);BL=11
+W,H,FPS=1080,1920,25;D=dict(makro=184,druck=230,figur=92,galerie=115,licht=92,ende=161);BL=11
 F=lambda n,s:ImageFont.truetype(FO+n,s);HD=lambda s:F('BarlowCondensed-700-latin.ttf',s);BD=lambda s:F('Barlow-500-latin.ttf',s)
 def BR(s):
     f=F('Montserrat-600-latin.ttf',s)
@@ -12,8 +12,8 @@ def BR(s):
 GO=(222,174,88);WE=(255,255,255);ST=(226,220,210)
 eo=lambda t:1-(1-min(max(t,0),1))**3
 # Szene: (Start-, Endbild, y, Zeilen[(Text, Schrift, Farbe, Sperrung)], Goldstrich)
-TX=dict(makro=[(18,84,1590,[('WINHELLER 3D MANUFAKTUR',BR(38),WE,7)],True)],
- druck=[(10,104,150,[('Schicht für Schicht',HD(104),WE,0),('in unserer Werkstatt.',HD(104),GO,0)],True)],
+TX=dict(makro=[(30,170,1590,[('WINHELLER 3D MANUFAKTUR',BR(38),WE,7)],True)],
+ druck=[(16,214,150,[('Schicht für Schicht',HD(104),WE,0),('in unserer Werkstatt.',HD(104),GO,0)],True)],
  figur=[(10,82,150,[('Figuren',HD(104),WE,0),('nach deinem Foto.',HD(104),GO,0)],True)],
  galerie=[(10,104,150,[('Echte Aufträge.',HD(104),WE,0),('Jedes Stück ein Unikat.',HD(104),GO,0)],True)],
  licht=[(10,82,150,[('Lampen, Deko,',HD(104),WE,0),('Einzelstücke.',HD(104),GO,0)],True)],
