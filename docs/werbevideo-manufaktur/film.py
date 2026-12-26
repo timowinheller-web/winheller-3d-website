@@ -1,9 +1,9 @@
 """Rendert den Werbefilm „Winheller 3D Manufaktur“ mit Blender (Cycles). Baut auf den Helfern aus ../werbevideo-tiere/film.py auf.
-Aufruf: python film.py <meshordner> <zielordner> <szene> [bild ...]   szene: makro druck figur namen licht ende
+Aufruf: python film.py <meshordner> <zielordner> <szene> [bild ...]   szene: makro druck figur galerie licht ende
 Umgebung: SKALA=100 (Prozent von 1080x1920), SPP=40. Vorhandene Bilder werden übersprungen."""
 import sys,os
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/../werbevideo-tiere/film.py').read().split('# ---------- Szenen')[0])
-DAUER=dict(makro=70,druck=100,figur=75,namen=75,licht=80,ende=110)
+DAUER=dict(makro=92,druck=115,figur=92,galerie=115,licht=92,ende=161)   # Schnitte liegen auf dem Takt (23 Bilder je Schlag)
 FIG=lambda:laden('figur',False);DRA=lambda:laden('drache',False)
 WEISS=lambda:mat('weiss',lin('F4EFE6'),.4);DUNKEL=lambda:mat('anth',lin('2B2B2D'),.42);GOLDM=lambda:mat('gold',GOLD,.26,1)
 def netz(n,m,loc=(0,0,0),par=None,s=1,rz=0):
@@ -12,22 +12,6 @@ def rundsockel(r,h,m,loc=(0,0,0),par=None): return dreh([(0,0),(r,0),(r+.012,.01
 def figur_auf_sockel(loc=(0,0,0),rz=0,s=1):
     e=obj('grp',None,loc);e.rotation_euler[2]=math.radians(rz);e.scale=(s,)*3;rundsockel(.36,.07,DUNKEL(),par=e)
     dreh([(.335,.0705),(.345,.0705),(.345,.074),(.335,.074)],GOLDM(),par=e,n=96);netz('figur',figmat('fig'),(0,0,.07),e);return e
-def schild(name,loc=(0,0,0),rz=0,s=1,tm=None):
-    """Namensschild: stehende Buchstaben auf einer Leiste"""
-    e=obj('grp',None,loc);e.rotation_euler[2]=math.radians(rz);e.scale=(s,)*3;b=[text(ch,.52,.045,tm or WEISS(),par=e) for ch in name]
-    for o in b:o.rotation_euler[0]=math.pi/2
-    bpy.context.view_layer.update();ws=[max(o.dimensions[0],.05) for o in b];gap=.035;W=sum(ws)+gap*(len(ws)-1);x=-W/2
-    for o,wi in zip(b,ws):o.location=(x+wi/2,0,.07+.185);x+=wi+gap
-    platte(W+.22,.30,.07,.05,GOLDM() if tm else DUNKEL(),par=e);return e,b
-def anhaenger(name,pm,tm,loc,rz):
-    e=obj('grp',None,loc);e.rotation_euler[2]=math.radians(rz);w=.16*len(name)+.34;platte(w,.30,.035,.14,pm,par=e)
-    text(name,.19,.008,tm,(.07,0,.038),e);ST=mat('stahl',(.6,.6,.61),.2,1)
-    t=bpy.data.meshes.new('t');o=obj('ring',t,(-w/2-.07,0,.022),e);import bmesh;bm=bmesh.new();bmesh.ops.create_cone(bm,segments=4,radius1=.01,radius2=.01,depth=.01);bm.free()
-    for r_,x_,ry in((.11,-w/2-.06,0),(.05,-w/2+.07,0)):
-        a=np.linspace(0,2*np.pi,48,endpoint=False);c=np.linspace(0,2*np.pi,10,endpoint=False);A,C=np.meshgrid(a,c,indexing='ij');q=.009
-        v=np.stack([(r_+q*np.cos(C))*np.cos(A),(r_+q*np.cos(C))*np.sin(A),q*np.sin(C)],-1).reshape(-1,3);i,j=np.meshgrid(np.arange(48),np.arange(10),indexing='ij')
-        f=np.stack([i*10+j,(i+1)%48*10+j,(i+1)%48*10+(j+1)%10,i*10+(j+1)%10],-1).reshape(-1,4);obj('ring',meshdata(v,f,None,ST),(x_,0,.02 if r_>.06 else .028),e)
-    bpy.data.objects.remove(o);return e
 class Lampe:
     def __init__(s,loc=(0,0,0),sk=1):
         s.e=obj('grp',None,loc);s.e.scale=(sk,)*3;hz=mat('holz',lin('8A5E38'),.45);dreh([(0,0),(.25,0),(.26,.01),(.26,.07),(.25,.08),(0,.08)],hz,par=s.e,n=72)
@@ -67,40 +51,43 @@ def druckbild(ST,v,f,c,h,m,anteil=None,bead=False):
                 s-=le
                 if s<=0:break
             return p
-# ---------- Szenen: liefern update(f)
+# ---------- Szenen: liefern update(f). Kamera fährt gleichmäßig durch, ohne Anhalten am Schnitt
 def s_makro():
     v,f,c=FIG();P=Drucker();werkstatt();m=druckteile(True);ST=dict(o=[]);h0=round(.60/LH)
     def up(f_):
-        t=f_/69;u=.10+t*1.85;k=int(u);h=(h0+k)*LH;p=druckbild(ST,v,f,c,h,m,u-k,True);P.setze((p[0],p[1],h+LH*1.0))
-        kamera(kreis((0,.05),1.50-.22*t,-34+26*ease(t),h+.42-.10*t),(p[0]*.38,.02+p[1]*.2,h+.06),29,1.6,(p[0]*.5,p[1]*.6-.05,h))
+        t=f_/91;u=.10+t*1.85;k=int(u);h=(h0+k)*LH;p=druckbild(ST,v,f,c,h,m,u-k,True);P.setze((p[0],p[1],h+LH*1.0))
+        kamera(kreis((0,.05),1.50-.20*t,-32+22*t,h+.42-.10*t),(p[0]*.38,.02+p[1]*.2,h+.06),29,1.6,(p[0]*.5,p[1]*.6-.05,h))
     return up
 def s_druck():
     roh=FIG();P=Drucker();werkstatt();m=druckteile(False);ST=dict(o=[])
     def up(f_):
-        t=f_/99;w=ease(min(t/.86,1))*.35+min(t/.86,1)*.65;h=max(round(w*1.06/LH),2)*LH
+        t=f_/114;w=ease(min(t/.86,1))*.35+min(t/.86,1)*.65;h=max(round(w*1.06/LH),2)*LH
         p=druckbild(ST,*roh,min(h,1.045),m,(f_*.083)%1)
         if p is not None:ST['p']=p
         p=ST.get('p',(0,0,0));e=ease((t-.86)/.12);H=min(h,1.045)+LH*.3
         P.setze((p[0]*(1-e)+.75*e,p[1]*(1-e)+.1*e,H+.32*e))
-        kamera(kreis((0,.05),4.9-.9*ease(t),-36+58*t,1.25+.25*t),(0,.05,.56+.12*t),33,1.6,(0,-.15,.5))
+        kamera(kreis((0,.05),4.7-.7*t,-30+46*t,1.25+.25*t),(0,.05,.56+.12*t),33,1.6,(0,-.15,.5))
     return up
 def s_figur():
     studio();e=figur_auf_sockel()
     def up(f):
-        q=f/74;e.rotation_euler[2]=math.radians(-28+50*ease(q))
-        kamera(kreis((0,0),3.75-.85*ease(q),-12+20*q,1.30-.12*q),(0,0,.60+.10*ease(q)),37,2.0,(0,-.2,.7))
+        q=f/91;e.rotation_euler[2]=math.radians(-20+32*q)
+        kamera(kreis((0,0),3.55-.55*q,-9+15*q,1.28-.10*q),(0,0,.62+.06*q),37,2.0,(0,-.2,.7))
     return up
-def s_namen():
-    studio();e,b=schild('EMMA',(0,.25,0),tm=DUNKEL());z0=[o.location[2] for o in b];A=[]
-    for i,(n,pm,tm,loc,rz) in enumerate((('PAUL',mat('blau',lin('3F6E8C'),.4),WEISS(),(-.02,-.52,0),10),('MIA',GOLDM(),WEISS(),(.30,-.90,0),-9),('BEN',WEISS(),mat('rot',lin('A34A1C'),.4),(.06,-1.28,0),5))):
-        A.append((anhaenger(n,pm,tm,loc,rz),loc,rz,i))
+def s_galerie():
+    """Echte Auftragsfotos gerahmt an der Wand, die Kamera gleitet daran entlang"""
+    box((14,.2,14),(0,.72,3),mat('wand',lin('2A2A2C'),.75),bev=0);r=mat('rahmen',lin('17171A'),.3);g=mat('gk',GOLD,.22,1);W=.84;HH=W*4/3
+    for i,d in enumerate(('paar-hund','pony','stern-buehne','ziegen','zwei-hunde','trophaee')):
+        im=bpy.data.images.load(f'{ROOT}/docs/bilder-quellen/echt/{d}.jpg');e=obj('f',None,((-.49,.49)[i%2],.56,3.72-(i//2)*1.33-(i%2)*.29))
+        box((W+.13,.06,HH+.13),(0,.03,0),r,e,bev=.012);box((W+.035,.012,HH+.035),(0,-.004,0),g,e,bev=.003)
+        me=meshdata([(-W/2,-.012,-HH/2),(W/2,-.012,-HH/2),(W/2,-.012,HH/2),(-W/2,-.012,HH/2)],[(0,1,2,3)],smooth=False);uv=me.uv_layers.new(name='u')
+        for l,co in zip(uv.data,((0,0),(1,0),(1,1),(0,1))):l.uv=co
+        pm=mat('foto',rough=.4);n=N(pm);t=n.new('ShaderNodeTexImage');t.image=im;n.link(t.outputs[0],n.b.inputs['Base Color']);n.link(t.outputs[0],n.b.inputs['Emission Color']);n.b.inputs['Emission Strength'].default_value=.42
+        obj('foto',me,par=e,m=pm)
+    licht((-3,-4.5,5.5),(0,.6,2.4),520,3.5,(1,.93,.84));licht((3.2,-3,.6),(0,.6,1.6),200,3,(1,.72,.45));welt((.2,.185,.17),.3)
     def up(f):
-        q=f/74
-        for i,o in enumerate(b):
-            k=(f-4-i*5)/13;o.location[2]=z0[i]+max(1-back(k),0)*.7;o.hide_render=k<=0
-        for a,loc,rz,i in A:
-            k=(f-26-i*7)/16;sx=(-1,1,0)[i];a.location=(loc[0]+sx*2.2*(1-eout(k)),loc[1]-(1.6 if i==2 else 0)*(1-eout(k)),0);a.rotation_euler[2]=math.radians(rz)+(1-eout(k))*2.2*(sx or 1)
-        kamera(kreis((0,-.3),3.75-.45*ease(q),-20+34*ease(q),2.5-.2*q),(0,-.30,.42),37,2.8,(0,-.3,.2))
+        q=f/114;z=3.85-2.35*q
+        kamera((-.95+.50*q,-4.75,z+.15),(.0,.56,z),37,3.2,(0,.56,z))
     return up
 def dunkel():
     box((14,9,.2),(0,1.5,-.1),marmor(),bev=.03);box((30,.2,16),(0,8.5,5),mat('wand',lin('241F1B'),.9),bev=0)
@@ -109,18 +96,17 @@ def dunkel():
 def s_licht():
     L=dunkel();la=Lampe((.40,.20,0),1.15);d=netz('drache',figmat('fig',lh=.0095),(-.36,-.30,0),s=.95,rz=24)
     def up(f):
-        q=f/79;k=ease((f-14)/22)
+        q=f/91;k=ease((f-20)/36)
         for l,e in L:l.energy=e*(.60-.38*k)
-        la.an(.02+.98*k*(1+.04*math.sin(f*.9)))
-        kamera(kreis((0,-.05),4.5-.7*ease(q),14-26*ease(q),1.15-.10*q),(.02,-.05,.46),37,2.4,(0,-.2,.5))
+        la.an(.02+.98*k)
+        kamera(kreis((0,-.05),4.4-.5*q,11-18*q,1.15-.08*q),(.02,-.05,.46),37,2.4,(0,-.2,.5))
     return up
 def s_ende():
-    studio();figur_auf_sockel((0,.75,0),-8,1.22);netz('drache',figmat('fig',lh=.0095),(-.80,-.30,0),s=1.0,rz=22);la=Lampe((.80,-.15,0),1.05);la.an(.75)
-    schild('EMMA',(0,-1.35,0),0,.95,DUNKEL());lo=logo((0,1.6,2.72))
-    licht((-1.5,-2.5,4.4),(0,1.6,3),60,1.2,(1,.9,.75));licht((1.8,-1,3.0),(0,1.6,3),30,.8,(1,.85,.6))
+    studio();figur_auf_sockel((0,.55,0),-8,1.25);netz('drache',figmat('fig',lh=.0095),(-.60,-.55,0),s=1.0,rz=22);la=Lampe((.68,-.45,0),1.05);la.an(.75)
+    lo=logo((0,1.6,2.72));licht((-1.5,-2.5,4.4),(0,1.6,3),60,1.2,(1,.9,.75));licht((1.8,-1,3.0),(0,1.6,3),30,.8,(1,.85,.6))
     def up(f):
-        t=f/109;k=eout((f-2)/24);lo.rotation_euler=(0,0,(1-k)*2.6+.16*math.sin(t*2.2-.6));lo.scale=(max(k,.001),)*3
-        kamera((-.55+.55*ease(t),-7.9+.4*ease(t),3.5),(0,.3,1.30),30,3.6,(0,0,.5))
+        t=f/160;k=eout((f-4)/40);lo.rotation_euler=(0,0,(1-k)*.7+.10*math.sin(t*2.4-.6));lo.scale=(max(.6+.4*k,.001),)*3;lo.hide_render=f<4
+        kamera((-.45+.45*t,-7.9+.35*t,3.5),(0,.3,1.30),30,3.6,(0,0,.5))
     return up
 up=globals()['s_'+SZENE]()
 r=sc.render;r.engine='CYCLES';r.resolution_x=1080;r.resolution_y=1920;r.resolution_percentage=int(os.environ.get('SKALA',100));r.use_persistent_data=True
