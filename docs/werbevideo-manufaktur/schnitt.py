@@ -40,7 +40,7 @@ def bild(ordner,s,f):
     im=Image.open(f'{ordner}/{s}_{f:04d}.png').convert('RGB').resize((W,H),Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2,45,2))
     a=np.asarray(im,np.float32)
     k=np.asarray(im.resize((W//6,H//6),Image.BILINEAR),np.float32);k=k*np.clip((k.max(2,keepdims=True)-205)/50,0,1)   # Lichter leicht überstrahlen
-    a+=np.asarray(Image.fromarray(k.astype('uint8')).filter(ImageFilter.GaussianBlur(7)).resize((W,H),Image.BILINEAR),np.float32)*.38
+    a+=np.asarray(Image.fromarray(k.astype('uint8')).filter(ImageFilter.GaussianBlur(7)).resize((W,H),Image.BILINEAR),np.float32)*.20
     A,E=TX[s][0][:2];st=ABD[s]*(alpha(f,A-6,E+6) if s!='ende' else eo((f-14)/20))
     a=a*(1-st*(UNTEN if s=='makro' else OBEN)[...,None])*(1-RAND[...,None])
     im=Image.fromarray(np.clip(a,0,255).astype('uint8')).convert('RGBA')
