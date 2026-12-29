@@ -156,8 +156,12 @@ function initStudio(){
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled=true;
   renderer.outputEncoding=THREE.sRGBEncoding;
-  stage.prepend(renderer.domElement);
+  // Die Zeichenfläche liegt hinter dem ganzen Auftakt: vorn die Figur, dahinter die Werkstatt
+  const hero=stage.closest('.hero')||stage;
+  renderer.domElement.className='hero__gl'; renderer.domElement.setAttribute('aria-hidden','true');
+  hero.insertBefore(renderer.domElement, hero.querySelector('.hero__in'));
   const scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0xF3F1ED,50,112);
   const cam=new THREE.PerspectiveCamera(30,1,.1,200); cam.position.set(0,9,42); cam.lookAt(0,8,0);
 
   scene.add(new THREE.HemisphereLight(0xfff4e0,0x8a8070,.8));
@@ -169,6 +173,60 @@ function initStudio(){
   // Boden: nur der Schatten, die Fläche ist der Marmor der Seite
   const table=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.ShadowMaterial({opacity:.16}));
   table.rotation.x=-Math.PI/2; table.receiveShadow=true; scene.add(table);
+
+  /* ---------- Werkstatt im Hintergrund: Drucker, die Schicht für Schicht Figuren aufbauen ---------- */
+  const shop=new THREE.Group(); scene.add(shop);
+  const printers=[];
+  (function(){
+    const G=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+    const dark=new THREE.MeshStandardMaterial({color:0x2b2a2a,roughness:.6,metalness:.2});
+    const steel=new THREE.MeshStandardMaterial({color:0x8d8a85,roughness:.4,metalness:.5});
+    const gold=new THREE.MeshStandardMaterial({color:0xD5A34A,roughness:.35,metalness:.7});
+    const wood=new THREE.MeshStandardMaterial({color:0xcbb89c,roughness:.8});
+    const soft=new THREE.MeshBasicMaterial({color:0x1e1e1e,transparent:true,opacity:.1,depthWrite:false});
+    const gPost=G(.45,11,.45), gBar=G(9.4,.45,.45), gSide=G(.45,.45,9.4), gBase=G(9.8,.7,9.8), gBed=G(7.6,.25,7.6), gRail=G(8.6,.35,.35), gHead=G(1.3,1.2,1.3);
+    const gBody=new THREE.CylinderGeometry(1.15,1.5,3.6,20), gHeadB=new THREE.SphereGeometry(1.25,20,14), gFoot=new THREE.CylinderGeometry(2.3,2.4,.5,28), gShadow=new THREE.CircleGeometry(7.4,32), gNoz=new THREE.ConeGeometry(.28,.6,10);
+    const farben=[0xD5A34A,0xF3F1ED,0xb8674a,0x4d6b8a,0x3A3939,0x7d9a6a,0xe9e2d2];
+    function drucker(x,z,i){
+      const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=(i%2?-.12:.1);
+      const add=(geo,m,px,py,pz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(px,py,pz); g.add(o); return o; };
+      const sh=add(gShadow,soft,0,.03,0); sh.rotation.x=-Math.PI/2;
+      add(gBase,dark,0,.35,0);
+      [[-4.5,-4.5],[4.5,-4.5],[-4.5,4.5],[4.5,4.5]].forEach(c=>add(gPost,dark,c[0],6.2,c[1]));
+      add(gBar,dark,0,11.7,-4.5); add(gBar,dark,0,11.7,4.5); add(gSide,dark,-4.5,11.7,0); add(gSide,dark,4.5,11.7,0);
+      add(gBed,steel,0,.85,0);
+      const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
+      const pm=new THREE.MeshStandardMaterial({color:farben[i%farben.length],roughness:.55,clippingPlanes:[plane],side:THREE.DoubleSide});
+      add(gFoot,pm,0,1.25,0); add(gBody,pm,0,3.3,0); add(gHeadB,pm,0,6.1,0);
+      const gantry=new THREE.Group(); g.add(gantry);
+      const rail=new THREE.Mesh(gRail,steel); gantry.add(rail);
+      const head=new THREE.Group(); gantry.add(head);
+      const hb=new THREE.Mesh(gHead,dark); hb.position.y=.2; head.add(hb);
+      const nzl=new THREE.Mesh(gNoz,gold); nzl.rotation.x=Math.PI; nzl.position.y=-.65; head.add(nzl);
+      shop.add(g);
+      printers.push({plane,gantry,head,off:i*.37%1,dur:13+i*1.7,sp:.9+i*.23});
+    }
+    // vordere Reihe links und rechts der Figur, hintere Reihe versetzt
+    [[-46,-16],[-31,-18],[-16,-16],[17,-18],[-54,-40],[-37,-42],[-21,-40],[-4,-42],[13,-40],[30,-42]].forEach((q,i)=>drucker(q[0],q[1],i));
+    // Regal mit Filamentrollen ganz hinten
+    const brett=new THREE.Mesh(G(110,.6,5),wood); brett.position.set(-12,17,-58); shop.add(brett);
+    const gSpule=new THREE.CylinderGeometry(3,3,1.8,28), gKern=new THREE.CylinderGeometry(1,1,1.9,16);
+    for(let i=0;i<11;i++){
+      const s=new THREE.Mesh(gSpule,new THREE.MeshStandardMaterial({color:farben[(i*3)%farben.length],roughness:.6}));
+      s.rotation.x=Math.PI/2; s.position.set(-62+i*10,20.3,-58); shop.add(s);
+      const k=new THREE.Mesh(gKern,dark); k.rotation.x=Math.PI/2; k.position.copy(s.position); shop.add(k);
+    }
+  })();
+  const BED=.98, PH=6.5;
+  function werkstatt(t){
+    for(const P of printers){
+      const k=((t/1000/P.dur)+P.off)%1, grow=Math.min(1,k/.82);
+      const h=reduce?PH:grow*PH, y=BED+Math.floor(h/.14)*.14;
+      P.plane.constant=y;
+      P.gantry.position.y=y+1+(k>.82&&!reduce?(k-.82)*9:0);
+      P.head.position.x=reduce?0:Math.sin(t*.0021*P.sp+P.off*9)*2.9;
+    }
+  }
 
   const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),100);
   const mats=[];
@@ -275,11 +333,17 @@ function initStudio(){
     setTimeout(()=>{ const f=$('fallback'); if(f) f.remove(); if(inView() && !reduce) startPrint(); }, 450);
   };
 
-  function resize(){ const w=stage.clientWidth, h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.fov = w/h<.9 ? 36 : 30; cam.updateProjectionMatrix(); }
-  new ResizeObserver(resize).observe(stage); resize();
+  // Die Kamera bleibt auf die Bühne ausgerichtet; gezeichnet wird der ganze Auftakt drumherum
+  function resize(){
+    const s=stage.getBoundingClientRect(), hr=hero.getBoundingClientRect(); if(!s.width||!s.height) return;
+    renderer.setSize(hr.width,hr.height,false);
+    cam.fov = s.width/s.height<.9 ? 36 : 30;
+    cam.setViewOffset(s.width,s.height,hr.left-s.left,hr.top-s.top,hr.width,hr.height);
+  }
+  new ResizeObserver(resize).observe(stage); new ResizeObserver(resize).observe(hero); resize();
 
-  let visible=true; new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(stage);
-  let last=performance.now(), drawnY=NaN, redrawUntil=0;
+  let visible=true; new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(hero);
+  let last=performance.now(), drawnY=NaN, redrawUntil=0, tick=0;
   const wake=()=>{ redrawUntil=performance.now()+1500; };
   stage.addEventListener('pointerdown',wake); $('dock').addEventListener('click',wake); new ResizeObserver(wake).observe(stage); wake();
   function loop(t){
@@ -287,7 +351,9 @@ function initStudio(){
     const dt=Math.min(.05,(t-last)/1000); last=t;
     if(!visible || document.hidden) return;
     if(!dragging){ vel*=.93; rotY+=vel; idle+=dt; if(spinning && idle>.6) rotY+=dt*.3; }
-    if(!printing && !dragging && t>redrawUntil && Math.abs(rotY-drawnY)<1e-4) return;
+    // Steht die Figur still, läuft nur die Werkstatt: dann reicht jedes zweite Bild
+    if(!printing && !dragging && t>redrawUntil && Math.abs(rotY-drawnY)<1e-4){ if(reduce || (++tick&1)) return; }
+    werkstatt(t);
     drawnY=rotY;
     fig.rotation.y=rotY;
     if(printing){
