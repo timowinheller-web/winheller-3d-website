@@ -141,7 +141,7 @@ if(calc){
 }
 
 /* ---------- 3D-Druckplatte im Hero ----------
-   three.js und das Modell (3,5 MB) kommen erst, wenn die Seite fertig geladen ist.
+   three.js und das Modell (1,4 MB) kommen erst, wenn die Seite fertig geladen ist.
    Bis dahin steht das Standbild (img/hero.webp) in der Bühne. */
 function initStudio(){
   const stage=$('stage');
@@ -215,7 +215,7 @@ function initStudio(){
     },undefined,()=>{ stage.classList.add('is-error'); });
   }
   function show(key,print){
-    load(key,model=>{
+    load(key,model=>{ redrawUntil=performance.now()+1500;
       if(current) fig.remove(current);
       current=model; fig.add(model);
       const M=MODELS[key]; sockel.visible=M.sockel;
@@ -279,12 +279,16 @@ function initStudio(){
   new ResizeObserver(resize).observe(stage); resize();
 
   let visible=true; new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(stage);
-  let last=performance.now();
+  let last=performance.now(), drawnY=NaN, redrawUntil=0;
+  const wake=()=>{ redrawUntil=performance.now()+1500; };
+  stage.addEventListener('pointerdown',wake); $('dock').addEventListener('click',wake); new ResizeObserver(wake).observe(stage); wake();
   function loop(t){
     requestAnimationFrame(loop);
     const dt=Math.min(.05,(t-last)/1000); last=t;
-    if(!visible) return;
+    if(!visible || document.hidden) return;
     if(!dragging){ vel*=.93; rotY+=vel; idle+=dt; if(spinning && idle>.6) rotY+=dt*.3; }
+    if(!printing && !dragging && t>redrawUntil && Math.abs(rotY-drawnY)<1e-4) return;
+    drawnY=rotY;
     fig.rotation.y=rotY;
     if(printing){
       const k=Math.min(1,(t-pStart)/P_DUR), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
@@ -348,7 +352,7 @@ document.querySelectorAll('[data-rondell]').forEach(r=>{
   const words=el.textContent.trim().split(/\s+/); el.setAttribute('aria-label',words.join(' '));
   el.innerHTML=words.map(w=>'<span class="w" aria-hidden="true">'+w+'</span>').join(' ');
   const ws=[...el.children], n=ws.length; let pend=false;
-  const paint=()=>{ pend=false; const r=el.getBoundingClientRect(), vh=innerHeight;
+  const paint=()=>{ pend=false; const r=el.getBoundingClientRect(), vh=innerHeight; if(r.bottom<-vh||r.top>vh*2) return;
     const p=Math.min(1,Math.max(0,(vh*.82-r.top)/(r.height+vh*.32))), k=p*(n+3);
     ws.forEach((w,i)=>{ w.classList.toggle('on',reduce||i<k-3); w.classList.toggle('edge',!reduce&&i>=k-3&&i<k); }); };
   addEventListener('scroll',()=>{ if(!pend){ pend=true; requestAnimationFrame(paint); } },{passive:true}); addEventListener('resize',paint); paint();

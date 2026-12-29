@@ -965,3 +965,10 @@ footer{view-transition-name:foot}
 .film--hell .film__steps li::before{color:var(--gold-lo)}
 .film--hell .film__steps b{color:var(--tief)}
 .film--hell .film__media video{box-shadow:0 24px 60px -24px rgba(30,30,30,.45)}
+
+/* ===== Tempo: weniger Arbeit beim Scrollen ===== */
+/* Kopfzeile ohne Unschärfe-Filter: der kostet bei jedem Scroll-Bild Rechenzeit */
+.nav{background:rgba(255,255,255,.96);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Abschnitte unterhalb des Auftakts erst berechnen, wenn sie in die Nähe kommen */
+body:not(.sub) .band,body:not(.sub) .manifest{content-visibility:auto;contain-intrinsic-size:auto 760px}
+.tile img,.pcard--img img,.shot img,.flow__media img{will-change:auto}
