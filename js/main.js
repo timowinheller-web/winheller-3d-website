@@ -7,9 +7,9 @@ $('year').textContent = new Date().getFullYear();
 
 /* Alte Sprungmarken der früheren Einzelseite führen auf die neuen Unterseiten */
 (function(){
-  const alt={'#rechner':'preisrechner.html','#anfrage':'kontakt.html','#fragen':'kontakt.html#fragen','#sortiment':'sortiment.html','#s-figuren':'figuren.html','#s-licht':'licht.html','#s-namen':'namen.html','#s-holz-stein':'holz-stein.html','#s-anlaesse':'feiern-firmen.html','#werkstatt':'werkstatt.html','#team':'ueber-uns.html','#referenzen':'ueber-uns.html#referenzen'};
+  const alt={'#rechner':'preisrechner.html','#anfrage':'kontakt.html','#fragen':'kontakt.html#fragen','#sortiment':'sortiment.html','#s-figuren':'figuren.html','#s-licht':'sortiment.html','#s-namen':'namen.html','#s-holz-stein':'holz-stein.html','#s-anlaesse':'feiern-firmen.html','#werkstatt':'werkstatt.html','#team':'ueber-uns.html','#referenzen':'ueber-uns.html#referenzen'};
   if($('stage') && alt[location.hash]) location.replace(alt[location.hash]);
-  const sub={'sortiment.html#licht':'licht.html','sortiment.html#namen':'namen.html','sortiment.html#holz-stein':'holz-stein.html','sortiment.html#anlaesse':'feiern-firmen.html','sortiment.html#ideen':'ideen.html','figuren.html#tier':'tierfiguren.html','figuren.html#haus':'hausmodelle.html','figuren.html#figur':'figur-nach-foto.html','figuren.html#ablauf':'figur-nach-foto.html#ablauf'};
+  const sub={'sortiment.html#namen':'namen.html','sortiment.html#holz-stein':'holz-stein.html','sortiment.html#anlaesse':'feiern-firmen.html','sortiment.html#ideen':'ideen.html','figuren.html#tier':'tierfiguren.html','figuren.html#haus':'hausmodelle.html','figuren.html#figur':'figur-nach-foto.html','figuren.html#ablauf':'figur-nach-foto.html#ablauf'};
   const hier=location.pathname.split('/').pop()+location.hash;
   if(sub[hier]) location.replace(sub[hier]);
 })();
@@ -30,7 +30,7 @@ if(!reduce && 'IntersectionObserver' in window){
   let rvPend=false; const rvSweep=()=>{ rvPend=false; document.querySelectorAll('.rv:not(.in)').forEach(el=>{ if(el.getBoundingClientRect().top<innerHeight){ el.classList.add('in'); io.unobserve(el); } }); };
   addEventListener('scroll',()=>{ if(!rvPend){ rvPend=true; requestAnimationFrame(rvSweep); } },{passive:true});
   document.querySelectorAll('.band').forEach(sec=>{
-    sec.querySelectorAll('.head h2, .head .lede, .shot, .team__media, .team__text, .flow__step, .stat, .mats, .item, .idea, .mail, .faq > div:first-child, .faq__list, .tile, .teaser__copy, .teaser__prices li, .split__media, .split__copy, .steps li, .closer__in > *, .ref, .calc, .paybar').forEach((el,i)=>{ el.classList.add('rv'); el.style.setProperty('--i',i); io.observe(el); });
+    sec.querySelectorAll('.head h2, .head .lede, .film__media, .film__copy, .proof__copy, .pcard, .shot, .team__media, .team__text, .flow__step, .stat, .mats, .item, .idea, .mail, .faq > div:first-child, .faq__list, .tile, .teaser__copy, .teaser__prices li, .split__media, .split__copy, .steps li, .closer__in > *, .ref, .calc, .paybar').forEach((el,i)=>{ el.classList.add('rv'); el.style.setProperty('--i',i); io.observe(el); });
   });
 } else document.documentElement.classList.remove('js');
 
@@ -341,4 +341,23 @@ document.querySelectorAll('[data-rondell]').forEach(r=>{
 (function(){ const bar=document.getElementById('calcBar'), sum=document.getElementById('calcSum'); if(!bar||!sum||!('IntersectionObserver' in window)) return;
   bar.hidden=false;
   new IntersectionObserver(es=>es.forEach(e=>bar.classList.toggle('is-off',e.isIntersecting)),{threshold:.15}).observe(sum);
+})();
+
+/* Startseite: Versprechen füllt sich beim Scrollen Wort für Wort */
+(function(){ const el=document.querySelector('[data-fill]'); if(!el) return; const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const words=el.textContent.trim().split(/\s+/); el.setAttribute('aria-label',words.join(' '));
+  el.innerHTML=words.map(w=>'<span class="w" aria-hidden="true">'+w+'</span>').join(' ');
+  const ws=[...el.children], n=ws.length; let pend=false;
+  const paint=()=>{ pend=false; const r=el.getBoundingClientRect(), vh=innerHeight;
+    const p=Math.min(1,Math.max(0,(vh*.82-r.top)/(r.height+vh*.32))), k=p*(n+3);
+    ws.forEach((w,i)=>{ w.classList.toggle('on',reduce||i<k-3); w.classList.toggle('edge',!reduce&&i>=k-3&&i<k); }); };
+  addEventListener('scroll',()=>{ if(!pend){ pend=true; requestAnimationFrame(paint); } },{passive:true}); addEventListener('resize',paint); paint();
+})();
+
+/* Startseite: Zahl zählt hoch, sobald die Karte zu sehen ist */
+(function(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
+  document.querySelectorAll('[data-count]').forEach(el=>{ const to=Number(el.dataset.count);
+    new IntersectionObserver((es,io)=>{ if(!es[0].isIntersecting) return; io.disconnect(); const t0=performance.now();
+      const step=t=>{ const p=Math.min(1,(t-t0)/1200); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+    },{threshold:.6}).observe(el); });
 })();
