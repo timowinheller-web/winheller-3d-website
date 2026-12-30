@@ -161,8 +161,8 @@ function initStudio(){
   renderer.domElement.className='hero__gl'; renderer.domElement.setAttribute('aria-hidden','true');
   hero.insertBefore(renderer.domElement, hero.querySelector('.hero__in'));
   const scene=new THREE.Scene();
-  scene.fog=new THREE.Fog(0xF3F1ED,50,112);
-  const cam=new THREE.PerspectiveCamera(30,1,.1,200); cam.position.set(0,9,42); cam.lookAt(0,8,0);
+  scene.fog=new THREE.Fog(0xF3F1ED,150,520);
+  const cam=new THREE.PerspectiveCamera(30,1,.5,600); cam.position.set(0,9,42); cam.lookAt(0,8,0);
 
   scene.add(new THREE.HemisphereLight(0xfff4e0,0x8a8070,.8));
   const key=new THREE.DirectionalLight(0xffe2b0,1.1); key.position.set(-12,22,10); key.castShadow=true; key.shadow.mapSize.set(1024,1024);
@@ -174,78 +174,112 @@ function initStudio(){
   const table=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.ShadowMaterial({opacity:.16}));
   table.rotation.x=-Math.PI/2; table.receiveShadow=true; scene.add(table);
 
-  /* ---------- Werkstatt im Hintergrund: Drucker, die Schicht für Schicht Figuren aufbauen ---------- */
+  /* ---------- Werkstatt im Hintergrund ----------
+     Maßstab 1 Einheit = 1 cm: vorn steht die 15-cm-Figur, dahinter echte Druckergrößen (38 cm breit).
+     Wie bei geschlossenen Druckern bleibt der Druckkopf oben, das Druckbett fährt Schicht für Schicht nach unten. */
   const shop=new THREE.Group(); scene.add(shop);
   const printers=[];
   const klein=matchMedia('(max-width:900px)').matches;
-  // weicher Lichtpunkt für Düsenglühen und Staub
   const softTex=(function(){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32);
     g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.35,'rgba(255,255,255,.55)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+  // Spiegelungen für Metall und Glas: kleines Lichtstudio, einmal vorberechnet
+  let env=null;
+  try{ const pg=new THREE.PMREMGenerator(renderer), es=new THREE.Scene(), bm=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});
+    es.add(new THREE.Mesh(new THREE.BoxGeometry(120,120,120),new THREE.MeshBasicMaterial({color:0x8f8a82,side:THREE.BackSide})));
+    const l1=new THREE.Mesh(new THREE.PlaneGeometry(70,40),bm(0xffffff)); l1.position.set(0,55,0); l1.rotation.x=Math.PI/2; es.add(l1);
+    const l2=new THREE.Mesh(new THREE.PlaneGeometry(40,70),bm(0xffe0a8)); l2.position.set(-58,10,0); l2.rotation.y=Math.PI/2; es.add(l2);
+    const l3=new THREE.Mesh(new THREE.PlaneGeometry(30,50),bm(0xffffff)); l3.position.set(58,20,20); l3.rotation.y=-Math.PI/2; es.add(l3);
+    env=pg.fromScene(es,.03).texture; pg.dispose(); }catch(e){}
   // Goldstaub, der langsam durch die Werkstatt steigt
-  const DN=reduce?0:(klein?80:240), dPos=new Float32Array(DN*3), dSp=new Float32Array(DN);
-  for(let i=0;i<DN;i++){ dPos[i*3]=-62+Math.random()*96; dPos[i*3+1]=Math.random()*28; dPos[i*3+2]=-48+Math.random()*66; dSp[i]=.35+Math.random()*.9; }
+  const DN=reduce?0:(klein?70:220), dPos=new Float32Array(DN*3), dSp=new Float32Array(DN);
+  for(let i=0;i<DN;i++){ dPos[i*3]=-130+Math.random()*190; dPos[i*3+1]=Math.random()*52; dPos[i*3+2]=-150+Math.random()*170; dSp[i]=.35+Math.random()*.9; }
   const dGeo=new THREE.BufferGeometry(); dGeo.setAttribute('position',new THREE.BufferAttribute(dPos,3));
-  const dust=new THREE.Points(dGeo,new THREE.PointsMaterial({size:.6,map:softTex,color:0xD5A34A,transparent:true,opacity:.7,depthWrite:false}));
+  const dust=new THREE.Points(dGeo,new THREE.PointsMaterial({size:1.1,map:softTex,color:0xD5A34A,transparent:true,opacity:.65,depthWrite:false}));
   dust.frustumCulled=false; scene.add(dust);
-  // Sobald die echte Figur geladen ist, drucken die vorderen Drucker sie einfarbig nach
-  function echteFiguren(model){
-    (klein?[2,3]:[0,1,2,3]).forEach(i=>{ const P=printers[i]; if(!P) return;
-      const c=model.clone(true); c.traverse(o=>{ if(o.isMesh){ o.material=P.pm; o.castShadow=o.receiveShadow=false; } });
-      const w=new THREE.Group(); w.add(c); w.scale.setScalar(PH/15); w.position.y=BED; w.rotation.y=-1.2+i*.9;
-      P.stand.forEach(o=>{o.visible=false}); P.g.add(w); });
-  }
+
+  const PW=38, BASE=7, KAMMER=36, NZ=BASE+KAMMER-7, PH=20;   // Breite, Sockel, Druckraum, Düsenhöhe, Druckhöhe
   (function(){
-    const G=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-    const dark=new THREE.MeshStandardMaterial({color:0x2b2a2a,roughness:.6,metalness:.2});
-    const steel=new THREE.MeshStandardMaterial({color:0x8d8a85,roughness:.4,metalness:.5});
-    const gold=new THREE.MeshStandardMaterial({color:0xD5A34A,roughness:.35,metalness:.7});
-    const wood=new THREE.MeshStandardMaterial({color:0xcbb89c,roughness:.8});
-    const soft=new THREE.MeshBasicMaterial({color:0x1e1e1e,transparent:true,opacity:.1,depthWrite:false});
-    const gPost=G(.45,11,.45), gBar=G(9.4,.45,.45), gSide=G(.45,.45,9.4), gBase=G(9.8,.7,9.8), gBed=G(7.6,.25,7.6), gRail=G(8.6,.35,.35), gHead=G(1.3,1.2,1.3);
-    const gBody=new THREE.CylinderGeometry(1.15,1.5,3.6,20), gHeadB=new THREE.SphereGeometry(1.25,20,14), gFoot=new THREE.CylinderGeometry(2.3,2.4,.5,28), gShadow=new THREE.CircleGeometry(7.4,32), gNoz=new THREE.ConeGeometry(.28,.6,10);
-    const farben=[0xD5A34A,0xF3F1ED,0xb8674a,0x4d6b8a,0x3A3939,0x7d9a6a,0xe9e2d2];
-    function drucker(x,z,i){
-      const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=(i%2?-.12:.1);
-      const add=(geo,m,px,py,pz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(px,py,pz); g.add(o); return o; };
-      const sh=add(gShadow,soft,0,.03,0); sh.rotation.x=-Math.PI/2;
-      add(gBase,dark,0,.35,0);
-      [[-4.5,-4.5],[4.5,-4.5],[-4.5,4.5],[4.5,4.5]].forEach(c=>add(gPost,dark,c[0],6.2,c[1]));
-      add(gBar,dark,0,11.7,-4.5); add(gBar,dark,0,11.7,4.5); add(gSide,dark,-4.5,11.7,0); add(gSide,dark,4.5,11.7,0);
-      add(gBed,steel,0,.85,0);
-      const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
-      const pm=new THREE.MeshStandardMaterial({color:farben[i%farben.length],roughness:.55,clippingPlanes:[plane],side:THREE.DoubleSide});
-      const stand=[add(gFoot,pm,0,1.25,0),add(gBody,pm,0,3.3,0),add(gHeadB,pm,0,6.1,0)];
-      const gantry=new THREE.Group(); g.add(gantry);
-      const rail=new THREE.Mesh(gRail,steel); gantry.add(rail);
-      const head=new THREE.Group(); gantry.add(head);
-      const hb=new THREE.Mesh(gHead,dark); hb.position.y=.2; head.add(hb);
-      const nzl=new THREE.Mesh(gNoz,gold); nzl.rotation.x=Math.PI; nzl.position.y=-.65; head.add(nzl);
-      const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffa52e,transparent:true,opacity:.95,depthWrite:false})); glow.position.y=-1; glow.scale.setScalar(2.4); head.add(glow);
+    const G=(w,h,d)=>new THREE.BoxGeometry(w,h,d), S=(o)=>new THREE.MeshStandardMaterial(Object.assign({envMap:env},o));
+    const lack=S({color:0x242323,roughness:.42,metalness:.35,envMapIntensity:.9});
+    const innen=S({color:0x343231,roughness:.8,envMapIntensity:.3});
+    const stahl=S({color:0xb9b6b0,roughness:.22,metalness:.9,envMapIntensity:1.1});
+    const gold=S({color:0xD5A34A,roughness:.28,metalness:.85,envMapIntensity:1.2});
+    const pei=S({color:0x3a3938,roughness:.6,metalness:.3,envMapIntensity:.5});
+    const glas=S({color:0xffffff,roughness:.04,metalness:0,transparent:true,opacity:.13,depthWrite:false,envMapIntensity:1.6});
+    const flansch=S({color:0x2c2b2b,roughness:.35,transparent:true,opacity:.72,envMapIntensity:.8});
+    const led=new THREE.MeshBasicMaterial({color:0xfff0cf});
+    const schlauch=S({color:0xf4f2ee,roughness:.4});
+    // Anzeige: dunkles Feld mit Fortschrittsbalken
+    const scr=(function(){ const c=document.createElement('canvas'); c.width=160; c.height=96; const x=c.getContext('2d');
+      x.fillStyle='#141313'; x.fillRect(0,0,160,96); x.fillStyle='#D5A34A'; x.fillRect(14,14,54,8); x.fillStyle='#6b6862'; x.fillRect(14,32,96,5); x.fillRect(14,44,70,5);
+      x.fillStyle='#3a3938'; x.fillRect(14,70,132,8); x.fillStyle='#D5A34A'; x.fillRect(14,70,84,8); return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}); })();
+    const schatten=new THREE.MeshBasicMaterial({map:softTex,color:0x1e1e1e,transparent:true,opacity:.34,depthWrite:false});
+    const H=BASE+KAMMER, top=H+1.2, h2=PW/2-1.1;
+    const gSockel=G(PW,BASE,PW), gPfosten=G(2.2,KAMMER,2.2), gDeckel=G(PW,2.4,PW), gRueck=G(PW-2.4,KAMMER,.8), gSeite=G(.4,KAMMER-1,PW-4), gTuer=G(PW-4,KAMMER-1,.4),
+          gGriff=G(.9,9,1.2), gLed=G(PW-8,.7,1), gAnz=new THREE.PlaneGeometry(11,6.6), gKnopf=new THREE.CylinderGeometry(1.3,1.3,1,20), gFuss=new THREE.CylinderGeometry(1.6,1.9,1.2,14),
+          gBett=G(27,.8,27), gTraeger=G(30,1.6,6), gSpindel=new THREE.CylinderGeometry(.55,.55,KAMMER-2,10), gSchiene=G(PW-5,1.5,1.5), gLaengs=G(1.5,1.5,PW-5),
+          gKopf=G(5.5,5,5), gKopfGold=G(5.7,.8,5.2), gDuese=new THREE.ConeGeometry(.9,1.6,14), gSchatten=new THREE.PlaneGeometry(84,74),
+          gFl=new THREE.CylinderGeometry(10,10,.7,40), gFil=new THREE.CylinderGeometry(8.4,8.4,6,40), gNabe=new THREE.CylinderGeometry(2.6,2.6,7.6,20), gArm=G(1.6,1.6,9),
+          gPFuss=new THREE.CylinderGeometry(4.6,4.8,1.4,28), gPKoerper=new THREE.CylinderGeometry(2.6,3.4,10,20), gPKopf=new THREE.SphereGeometry(3.4,20,14);
+    const farben=[0xD5A34A,0xF3F1ED,0xb8674a,0x4d6b8a,0x7d9a6a,0xe9e2d2];
+    function drucker(x,z,ry,i){
+      const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry;
+      const add=(geo,m,px,py,pz,par)=>{ const o=new THREE.Mesh(geo,m); o.position.set(px,py,pz); (par||g).add(o); return o; };
+      const sh=add(gSchatten,schatten,2,.06,2); sh.rotation.x=-Math.PI/2;
+      [[-15,-15],[15,-15],[-15,15],[15,15]].forEach(c=>add(gFuss,lack,c[0],.6,c[1]));
+      add(gSockel,lack,0,1.2+BASE/2,0);
+      const a=add(gAnz,scr,-9,1.2+BASE/2,PW/2+.06); a.scale.setScalar(.82);
+      const kn=add(gKnopf,gold,6,1.2+BASE/2,PW/2+.4); kn.rotation.x=Math.PI/2;
+      [[-h2,-h2],[h2,-h2],[-h2,h2],[h2,h2]].forEach(c=>add(gPfosten,lack,c[0],1.2+BASE+KAMMER/2,c[1]));
+      add(gDeckel,lack,0,top+KAMMER-1+1.2-.0,0).position.y=1.2+H+1.2;
+      add(gRueck,innen,0,1.2+BASE+KAMMER/2,-h2);
+      add(gSeite,glas,-h2,1.2+BASE+KAMMER/2,0); add(gSeite,glas,h2,1.2+BASE+KAMMER/2,0); add(gTuer,glas,0,1.2+BASE+KAMMER/2,h2);
+      add(gGriff,stahl,PW/2-5,1.2+BASE+KAMMER/2,h2+.7);
+      add(gLed,led,0,1.2+H-.6,h2-2.4);
+      add(gSpindel,stahl,-13,1.2+BASE+KAMMER/2,-14); add(gSpindel,stahl,13,1.2+BASE+KAMMER/2,-14);
+      // Druckbett fährt nach unten, das Werkstück wächst an der festen Düsenhöhe
+      const bett=new THREE.Group(); g.add(bett);
+      add(gBett,pei,0,-.4,0,bett); add(gTraeger,lack,0,-1.6,-11,bett);
+      const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),NZ+1.2);
+      const col=farben[i%farben.length];
+      const pm=new THREE.MeshStandardMaterial({color:col,roughness:.5,emissive:col,emissiveIntensity:.16,clippingPlanes:[plane],side:THREE.DoubleSide});
+      const stand=[add(gPFuss,pm,0,.7,0,bett),add(gPKoerper,pm,0,6.4,0,bett),add(gPKopf,pm,0,14,0,bett)];
+      // Gestell mit Druckkopf
+      const bruecke=new THREE.Group(); bruecke.position.y=1.2+NZ+5.2; g.add(bruecke);
+      add(gLaengs,stahl,-h2+2.6,1.2+NZ+5.2,0); add(gLaengs,stahl,h2-2.6,1.2+NZ+5.2,0);
+      add(gSchiene,stahl,0,0,0,bruecke);
+      const head=new THREE.Group(); bruecke.add(head);
+      add(gKopf,lack,0,-1.6,0,head); add(gKopfGold,gold,0,-.2,0,head);
+      const dz=add(gDuese,gold,0,-4.6,0,head); dz.rotation.x=Math.PI;
+      const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffa52e,transparent:true,opacity:.95,depthWrite:false})); glow.position.y=-5.3; head.add(glow);
+      // Filamentrolle seitlich, Schlauch zum Druckkopf
+      const rolle=new THREE.Group(); rolle.position.set(PW/2+5.6,1.2+BASE+24,-4); g.add(rolle);
+      const fm=S({color:col,roughness:.55,envMapIntensity:.4});
+      [[gFl,flansch,-3.4],[gFl,flansch,3.4],[gFil,fm,0],[gNabe,lack,0]].forEach(q=>{ const o=add(q[0],q[1],q[2],0,0,rolle); o.rotation.z=Math.PI/2; });
+      add(gArm,lack,PW/2+1,1.2+BASE+24,-4).rotation.y=Math.PI/2;
+      const kurve=new THREE.CatmullRomCurve3([new THREE.Vector3(PW/2+5.6,1.2+BASE+33,-4),new THREE.Vector3(PW/2+3,1.2+H+9,-3),new THREE.Vector3(6,1.2+H+10,0),new THREE.Vector3(0,1.2+H+2,0)]);
+      add(new THREE.TubeGeometry(kurve,24,.42,6,false),schlauch,0,0,0);
       shop.add(g);
-      printers.push({plane,gantry,head,glow,g,pm,stand,off:i*.37%1,dur:13+i*1.7,sp:.9+i*.23});
+      printers.push({plane,bett,bruecke,head,glow,rolle,g,pm,stand,off:(i*.41+.12)%1,dur:16+i*2.6,sp:.9+i*.21});
     }
-    // vordere Reihe links und rechts der Figur, hintere Reihe versetzt
-    [[-46,-16],[-31,-18],[-16,-16],[17,-18],[-54,-40],[-37,-42],[-21,-40],[-4,-42],[13,-40],[30,-42]].forEach((q,i)=>drucker(q[0],q[1],i));
-    // Regal mit Filamentrollen ganz hinten
-    const brett=new THREE.Mesh(G(110,.6,5),wood); brett.position.set(-12,17,-58); shop.add(brett);
-    const gSpule=new THREE.CylinderGeometry(3,3,1.8,28), gKern=new THREE.CylinderGeometry(1,1,1.9,16);
-    for(let i=0;i<11;i++){
-      const s=new THREE.Mesh(gSpule,new THREE.MeshStandardMaterial({color:farben[(i*3)%farben.length],roughness:.6}));
-      s.rotation.x=Math.PI/2; s.position.set(-62+i*10,20.3,-58); shop.add(s);
-      const k=new THREE.Mesh(gKern,dark); k.rotation.x=Math.PI/2; k.position.copy(s.position); shop.add(k);
-    }
+    [[-124,-150,.22],[-73,-158,.1],[-25,-150,.04],[32,-156,-.14]].forEach((q,i)=>drucker(q[0],q[1],q[2],i));
   })();
-  const BED=.98, PH=6.5;
+  // Sobald die echte Figur geladen ist, drucken die Drucker sie einfarbig nach
+  function echteFiguren(model){
+    (klein?[2,3]:[1,2,3]).forEach(i=>{ const P=printers[i]; if(!P) return;
+      const c=model.clone(true); c.traverse(o=>{ if(o.isMesh){ o.material=P.pm; o.castShadow=o.receiveShadow=false; } });
+      const w=new THREE.Group(); w.add(c); w.scale.setScalar(PH/15); w.rotation.y=-.9+i*.8;
+      P.stand.forEach(o=>{o.visible=false}); P.bett.add(w); });
+  }
   function werkstatt(t){
     for(const P of printers){
-      const k=((t/1000/P.dur)+P.off)%1, grow=Math.min(1,k/.82);
-      const h=reduce?PH:grow*PH, y=BED+Math.floor(h/.14)*.14;
-      P.plane.constant=y;
-      P.gantry.position.y=y+1+(k>.82&&!reduce?(k-.82)*9:0);
-      P.head.position.x=reduce?0:Math.sin(t*.0021*P.sp+P.off*9)*2.9;
-      P.glow.visible=k<.82; P.glow.scale.setScalar(2+Math.sin(t*.012+P.off*20)*.5);
+      const k=((t/1000/P.dur)+P.off)%1, grow=Math.min(1,k/.8), fertig=k>.8&&!reduce;
+      const h=reduce?PH:Math.floor(grow*PH/.2)*.2;
+      P.bett.position.y=1.2+NZ-h-(fertig?Math.min(1,(k-.8)/.06)*3:0);
+      if(!reduce){ P.head.position.x=fertig?-11:Math.sin(t*.0023*P.sp+P.off*9)*7.5; P.bruecke.position.z=fertig?-12:Math.cos(t*.0017*P.sp+P.off*5)*6.5; P.rolle.rotation.x=fertig?P.rolle.rotation.x:-t*.0006*P.sp; }
+      P.glow.visible=!fertig; P.glow.scale.setScalar(4.6+Math.sin(t*.012+P.off*20)*1.1);
     }
-    for(let i=0;i<DN;i++){ let y=dPos[i*3+1]+dSp[i]*.012; if(y>28) y=0; dPos[i*3+1]=y; dPos[i*3]+=Math.sin(t*.0004+i)*.004; }
+    for(let i=0;i<DN;i++){ let y=dPos[i*3+1]+dSp[i]*.02; if(y>52) y=0; dPos[i*3+1]=y; dPos[i*3]+=Math.sin(t*.0004+i)*.007; }
     if(DN) dGeo.attributes.position.needsUpdate=true;
   }
 
