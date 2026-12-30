@@ -437,10 +437,11 @@ function initStudio(){
     renderer.render(scene,cam);
   }
   requestAnimationFrame(loop);
+  requestAnimationFrame(()=>hero.classList.add('has-gl'));   // Werkstatt zeigt sich sofort, die Figur folgt
   return api;
 }
 
-/* Nachladen: Desktop nach dem Laden im Leerlauf; Handy nach der ersten Berührung oder spätestens nach 4 s.
+/* three.js und Modell laden sofort mit (im Seitenkopf vorgeladen).
    Bei aktiviertem Datensparmodus erst, wenn die Bühne angetippt wird. */
 (function(){
   const stage=$('stage'); if(!stage) return;
@@ -450,12 +451,9 @@ function initStudio(){
   const idle=cb=>('requestIdleCallback' in window)?requestIdleCallback(cb,{timeout:2000}):setTimeout(cb,300);
   const saveData=navigator.connection && navigator.connection.saveData;
   const mobile=matchMedia('(max-width:900px)').matches;
-  const onLoad=()=>{
-    if(saveData){ stage.addEventListener('pointerdown',start,{once:true}); return; }
-    if(mobile){ ['pointerdown','touchstart','scroll','keydown'].forEach(ev=>addEventListener(ev,()=>idle(start),{once:true,passive:true})); setTimeout(()=>idle(start),4000); }
-    else idle(start);
-  };
-  if(document.readyState==='complete') onLoad(); else addEventListener('load',onLoad,{once:true});
+  // Sofort starten: Werkstatt und Figur gehören zum ersten Eindruck. Nur im Datensparmodus wartet die Bühne auf einen Tipp.
+  if(saveData){ stage.addEventListener('pointerdown',start,{once:true}); return; }
+  start();
 })();
 
 })();
