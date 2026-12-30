@@ -63,18 +63,21 @@ nav: preisrechner
               <label class="field"><span>Dein Name</span><input type="text" id="calcWho" name="name" autocomplete="name" maxlength="60"></label>
               <label class="field"><span>Wunschtermin <i>(optional)</i></span><input type="text" id="calcDate" name="termin" maxlength="40" autocomplete="off" placeholder="z. B. bis 20. Dezember"></label>
             </div>
+            <label class="field field--code"><span>Rabattcode <i>(optional)</i></span><input type="text" id="calcCode" name="rabattcode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code eingeben"></label>
             <label class="field"><span>Wünsche und Details <i>(optional)</i></span><textarea id="calcNote" name="wunsch" rows="3" maxlength="600" placeholder="Kleidung, Pose, Lieblingsdetail …"></textarea></label>
           </fieldset>
         </div>
         <aside class="calc__sum" id="calcSum" aria-label="Zusammenfassung">
           <p class="calc__label">Dein Richtpreis</p>
           <p class="calc__price num" aria-live="polite">ab <b id="calcPrice">49,90</b> €</p>
+          <p class="calc__rabatt num" id="calcRabatt" hidden>statt <s id="calcOld"></s> € · 10 % Rabatt</p>
           <dl class="calc__list">
             <div><dt>Motiv</dt><dd id="sumMotiv">Mensch</dd></div>
             <div><dt>Größe</dt><dd id="sumH" class="num">120 mm</dd></div>
             <div><dt>Name</dt><dd id="sumSockel">ohne</dd></div>
             <div><dt>Gegenstände</dt><dd id="sumItems" class="num">keine</dd></div>
             <div><dt>Lieferung</dt><dd id="sumLief">Abholung in Reichshof</dd></div>
+            <div id="sumCodeRow" hidden><dt>Rabattcode</dt><dd id="sumCode"></dd></div>
           </dl>
           <p class="calc__hint">Richtpreis für ein Stück in Farbe mit Sockel. Den endgültigen Preis nennen wir dir zusammen mit der Vorschau, bevor gedruckt wird.</p>
           <p class="calc__hint">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmer).</p>

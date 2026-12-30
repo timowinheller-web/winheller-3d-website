@@ -981,3 +981,9 @@ body:not(.sub) .band,body:not(.sub) .manifest{content-visibility:auto;contain-in
 /* Über der bewegten 3D-Fläche kein Unschärfe-Glas: das müsste der Browser bei jedem Bild neu weichzeichnen */
 .hero .glass,.hero .chip{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.9)}
 .hero .chip[aria-pressed="true"]{background:rgba(30,30,30,.9)}
+
+/* Preisrechner: Rabattcode */
+.field--code input{text-transform:uppercase;letter-spacing:.06em;max-width:280px}
+.field--code input::placeholder{text-transform:none;letter-spacing:0}
+.calc__rabatt{margin-top:-6px;font-size:var(--t-s);font-weight:600;color:var(--gold-text)}
+.calc__rabatt s{color:var(--stein);font-weight:400}

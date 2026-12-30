@@ -60,6 +60,7 @@ const PREISE={
   bezug:120, exponent:1.5, krumm:0.10,
   haus:80,
   name:5, gegenstand:7.5, maxGegenstaende:6,
+  rabatt:0.10,   // jeder eingegebene Rabattcode zieht 10 % vom Richtpreis ab
   // Haushaltsartikel: Grundpreis plus Preis je Gramm, auf ganze Euro gerundet, minus "krumm".
   // Das Gewicht steht je Artikel in src/pages/haushalt.html als data-gramm.
   gramm:{basis:4, jeGramm:0.07}
@@ -85,8 +86,10 @@ if(calc){
   let items=0;
   const state=()=>{
     const motiv=calc.elements.motiv.value, haus=motiv==='haus', mm=+h.value, name=nameBox.checked;
-    const preis=grundpreis(motiv,mm)+(name?PREISE.name:0)+items*PREISE.gegenstand;
-    return {motiv, haus, mm, name, items, preis, lief:LIEFERUNG[calc.elements.lieferung.value], groesse:haus?'bis 200 × 200 mm':mm+' mm'};
+    const voll=grundpreis(motiv,mm)+(name?PREISE.name:0)+items*PREISE.gegenstand;
+    const code=$('calcCode').value.trim().toUpperCase();
+    const preis=code?Math.round(voll*(1-PREISE.rabatt)*100)/100:voll;
+    return {motiv, haus, mm, name, items, preis, voll, code, lief:LIEFERUNG[calc.elements.lieferung.value], groesse:haus?'bis 200 × 200 mm':mm+' mm'};
   };
   const render=()=>{
     const s=state();
@@ -99,6 +102,8 @@ if(calc){
     $('sumSockel').textContent=s.name?(text.value.trim()?'„'+text.value.trim()+'“':'mit Name'):'ohne';
     $('sumItems').textContent=s.items||'keine';
     $('sumLief').textContent=s.lief;
+    $('calcRabatt').hidden=!s.code; $('calcOld').textContent=euro(s.voll);
+    $('sumCodeRow').hidden=!s.code; $('sumCode').textContent=s.code+' (−10 %)';
     $('calcItems').textContent=s.items;
     $('calcItemMinus').disabled=s.items<=0; $('calcItemPlus').disabled=s.items>=PREISE.maxGegenstaende;
     $('calcTextWrap').hidden=!s.name;
@@ -113,7 +118,8 @@ if(calc){
       'Name personalisiert: '+(s.name?'ja'+(v('calcText')?', „'+v('calcText')+'“':''):'nein'),
       'Gegenstände dazu: '+(s.items||'keine'),
       'Lieferung: '+s.lief,
-      'Richtpreis laut Website: ab '+euro(s.preis)+' €',
+      'Richtpreis laut Website: ab '+euro(s.preis)+' €'+(s.code?' (mit 10 % Rabatt, statt '+euro(s.voll)+' €)':''),
+      'Rabattcode: '+(s.code||'–'),
       'Wunschtermin: '+(v('calcDate')||'–'),
       'Wünsche und Details: '+(v('calcNote')||'–'),'',
       'Die Fotos hänge ich an diese E-Mail an.','',
