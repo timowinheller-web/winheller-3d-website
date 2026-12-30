@@ -151,7 +151,8 @@ function initStudio(){
   try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }catch(e){ return api; }
   if(!renderer.getContext()) return api;
   const stage$=stage;
-  renderer.setPixelRatio(Math.min(matchMedia('(max-width:900px)').matches?1.25:1.5, window.devicePixelRatio||1));
+  let pr=Math.min(matchMedia('(max-width:900px)').matches?1.25:1.35, window.devicePixelRatio||1);
+  renderer.setPixelRatio(pr);
   renderer.setClearColor(0x000000,0);
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled=true;
@@ -184,7 +185,7 @@ function initStudio(){
     g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.35,'rgba(255,255,255,.55)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
   // Spiegelungen für Metall und Glas: kleines Lichtstudio, einmal vorberechnet
   let env=null;
-  try{ const pg=new THREE.PMREMGenerator(renderer), es=new THREE.Scene(), bm=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});
+  if(!klein) try{ const pg=new THREE.PMREMGenerator(renderer), es=new THREE.Scene(), bm=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});
     es.add(new THREE.Mesh(new THREE.BoxGeometry(120,120,120),new THREE.MeshBasicMaterial({color:0x8f8a82,side:THREE.BackSide})));
     const l1=new THREE.Mesh(new THREE.PlaneGeometry(70,40),bm(0xffffff)); l1.position.set(0,55,0); l1.rotation.x=Math.PI/2; es.add(l1);
     const l2=new THREE.Mesh(new THREE.PlaneGeometry(40,70),bm(0xffe0a8)); l2.position.set(-58,10,0); l2.rotation.y=Math.PI/2; es.add(l2);
@@ -289,7 +290,7 @@ function initStudio(){
   // Echte Druckmodelle (aus den 3MF-Dateien reduziert), Farben je Filament für Licht im Browser abgestimmt
   const C={base:mat(0x1E1E1E,{roughness:.45})};
   const MODELS={
-    figur:{url:'models/handwerker-farbe.glb',rot:-1.45,sockel:false,textured:true},
+    figur:{url:matchMedia('(max-width:900px)').matches?'models/handwerker-farbe-m.glb':'models/handwerker-farbe.glb',rot:-1.45,sockel:false,textured:true},
     drache:{url:'models/drache.glb',rot:Math.PI-1.45,sockel:false,textured:true}
   };
 
@@ -398,7 +399,7 @@ function initStudio(){
   new ResizeObserver(resize).observe(stage); new ResizeObserver(resize).observe(hero); resize();
 
   let visible=true; new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(hero);
-  let last=performance.now(), drawnY=NaN, redrawUntil=0, tick=0;
+  let last=performance.now(), drawnY=NaN, redrawUntil=0, tick=0, fAvg=17, fPrev=last, fN=0, warm=last+2500;
   // Kamerafahrt: beim Scrollen schwenkt die Kamera in die Werkstatt, der Mauszeiger verschiebt den Blick leicht
   let sp=0, pmx=0, pmy=0, cs=0, cmx=0, cmy=0, heroH=hero.offsetHeight||1;
   if(!reduce){
@@ -421,8 +422,13 @@ function initStudio(){
     if(!visible || document.hidden) return;
     if(!dragging){ vel*=.93; rotY+=vel; idle+=dt; if(spinning && idle>.6) rotY+=dt*.3; }
     // Steht die Figur still, läuft nur die Werkstatt: dann reicht jedes zweite Bild
+    // Qualität passt sich an: wird ein Bild zu langsam, sinkt erst die Auflösung, dann fallen Schatten und Staub weg
+    if(t>warm){ fAvg+=((t-fPrev)-fAvg)*.05; if(++fN>50 && fAvg>24){ fN=0; fAvg=17;
+        if(pr>.76){ pr=Math.max(.75,pr-.25); renderer.setPixelRatio(pr); resize(); }
+        else if(renderer.shadowMap.enabled){ renderer.shadowMap.enabled=false; key.castShadow=false; dust.visible=false; } } }
+    fPrev=t;
     const faehrt=kamera();
-    if(!faehrt && !printing && !dragging && t>redrawUntil && Math.abs(rotY-drawnY)<1e-4){ if(reduce || (++tick&1)) return; }
+    if(!faehrt && !printing && !dragging && t>redrawUntil && Math.abs(rotY-drawnY)<1e-4){ if(reduce) return; }
     werkstatt(t);
     drawnY=rotY;
     fig.rotation.y=rotY;
@@ -453,7 +459,8 @@ function initStudio(){
   const mobile=matchMedia('(max-width:900px)').matches;
   // Sofort starten: Werkstatt und Figur gehören zum ersten Eindruck. Nur im Datensparmodus wartet die Bühne auf einen Tipp.
   if(saveData){ stage.addEventListener('pointerdown',start,{once:true}); return; }
-  start();
+  // erst das erste Bild der Seite zeigen, dann die 3D-Szene aufbauen
+  requestAnimationFrame(()=>setTimeout(start,0));
 })();
 
 })();

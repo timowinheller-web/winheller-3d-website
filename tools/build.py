@@ -117,7 +117,7 @@ def build():
             description=html.escape(meta["description"], quote=True),
             url=SITE if home else SITE + name,
             robots='<meta name="robots" content="%s">\n' % meta["robots"] if meta.get("robots") else "",
-            preload='<link rel="preload" href="img/hero-800.webp" as="image" fetchpriority="high">\n<link rel="preload" href="js/three.min.js" as="script">\n<link rel="preload" href="js/GLTFLoader.js" as="script">\n<link rel="preload" href="models/handwerker-farbe.glb" as="fetch" type="model/gltf-binary" crossorigin>\n' if home else "",
+            preload='<link rel="preload" href="img/hero-800.webp" as="image" fetchpriority="high">\n<link rel="preload" href="js/three.min.js" as="script">\n<link rel="preload" href="js/GLTFLoader.js" as="script">\n<link rel="preload" href="models/handwerker-farbe.glb" as="fetch" type="model/gltf-binary" crossorigin media="(min-width:901px)">\n<link rel="preload" href="models/handwerker-farbe-m.glb" as="fetch" type="model/gltf-binary" crossorigin media="(max-width:900px)">\n' if home else "",
             jsonld=jsonld if home else page_jsonld(name, body),
             bodyclass="" if home else ' class="sub"',
             v=v,
