@@ -978,3 +978,17 @@ body:not(.sub) .band,body:not(.sub) .manifest{content-visibility:auto;contain-in
 .hero:has(.stage.is-ready) .hero__gl{opacity:1}
 /* links, hinter dem Text, tritt die Werkstatt zurück */
 @media (min-width:901px){.hero__gl{mask-image:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,.26) 40%,#000 62%);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,.26) 40%,#000 62%)}}
+
+/* ===== Bewegung: Laufband, Kacheln, Schlussbalken ===== */
+.lauf{overflow:hidden;background:#fff;border-block:1px solid var(--linie);padding-block:clamp(18px,2.6vw,34px)}
+.lauf__in{display:flex;align-items:center;gap:clamp(22px,3vw,48px);width:max-content;will-change:transform;font-family:var(--f-head);font-weight:700;text-transform:uppercase;font-size:clamp(44px,7.4vw,112px);line-height:1;letter-spacing:.01em;color:var(--tief);white-space:nowrap}
+.lauf__in .o{color:transparent;-webkit-text-stroke:1.5px var(--gold);text-stroke:1.5px var(--gold)}
+.lauf__in i{flex:none;width:.22em;height:.22em;background:var(--gold);transform:rotate(45deg)}
+.tile,.pcard{transition:transform .5s var(--ease-out),box-shadow .5s var(--ease-out);transform-style:preserve-3d}
+.tile.is-tilt,.pcard.is-tilt{transition:transform .08s linear,box-shadow .3s ease;box-shadow:0 30px 60px -28px rgba(30,30,30,.55);z-index:2}
+.tile::before,.pcard::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s ease;background:radial-gradient(360px circle at var(--gx,50%) var(--gy,50%),rgba(255,236,200,.38),transparent 62%);mix-blend-mode:screen}
+.tile.is-tilt::before,.pcard.is-tilt::before{opacity:1}
+.pcard{position:relative}
+.closer{position:relative;overflow:hidden}
+.closer__fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 55%);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 55%)}
+.closer__in{position:relative;z-index:1}

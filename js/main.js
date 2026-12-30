@@ -177,6 +177,23 @@ function initStudio(){
   /* ---------- Werkstatt im Hintergrund: Drucker, die Schicht für Schicht Figuren aufbauen ---------- */
   const shop=new THREE.Group(); scene.add(shop);
   const printers=[];
+  const klein=matchMedia('(max-width:900px)').matches;
+  // weicher Lichtpunkt für Düsenglühen und Staub
+  const softTex=(function(){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.35,'rgba(255,255,255,.55)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+  // Goldstaub, der langsam durch die Werkstatt steigt
+  const DN=reduce?0:(klein?80:240), dPos=new Float32Array(DN*3), dSp=new Float32Array(DN);
+  for(let i=0;i<DN;i++){ dPos[i*3]=-62+Math.random()*96; dPos[i*3+1]=Math.random()*28; dPos[i*3+2]=-48+Math.random()*66; dSp[i]=.35+Math.random()*.9; }
+  const dGeo=new THREE.BufferGeometry(); dGeo.setAttribute('position',new THREE.BufferAttribute(dPos,3));
+  const dust=new THREE.Points(dGeo,new THREE.PointsMaterial({size:.6,map:softTex,color:0xD5A34A,transparent:true,opacity:.7,depthWrite:false}));
+  dust.frustumCulled=false; scene.add(dust);
+  // Sobald die echte Figur geladen ist, drucken die vorderen Drucker sie einfarbig nach
+  function echteFiguren(model){
+    (klein?[2,3]:[0,1,2,3]).forEach(i=>{ const P=printers[i]; if(!P) return;
+      const c=model.clone(true); c.traverse(o=>{ if(o.isMesh){ o.material=P.pm; o.castShadow=o.receiveShadow=false; } });
+      const w=new THREE.Group(); w.add(c); w.scale.setScalar(PH/15); w.position.y=BED; w.rotation.y=-1.2+i*.9;
+      P.stand.forEach(o=>{o.visible=false}); P.g.add(w); });
+  }
   (function(){
     const G=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
     const dark=new THREE.MeshStandardMaterial({color:0x2b2a2a,roughness:.6,metalness:.2});
@@ -197,14 +214,15 @@ function initStudio(){
       add(gBed,steel,0,.85,0);
       const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
       const pm=new THREE.MeshStandardMaterial({color:farben[i%farben.length],roughness:.55,clippingPlanes:[plane],side:THREE.DoubleSide});
-      add(gFoot,pm,0,1.25,0); add(gBody,pm,0,3.3,0); add(gHeadB,pm,0,6.1,0);
+      const stand=[add(gFoot,pm,0,1.25,0),add(gBody,pm,0,3.3,0),add(gHeadB,pm,0,6.1,0)];
       const gantry=new THREE.Group(); g.add(gantry);
       const rail=new THREE.Mesh(gRail,steel); gantry.add(rail);
       const head=new THREE.Group(); gantry.add(head);
       const hb=new THREE.Mesh(gHead,dark); hb.position.y=.2; head.add(hb);
       const nzl=new THREE.Mesh(gNoz,gold); nzl.rotation.x=Math.PI; nzl.position.y=-.65; head.add(nzl);
+      const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffa52e,transparent:true,opacity:.95,depthWrite:false})); glow.position.y=-1; glow.scale.setScalar(2.4); head.add(glow);
       shop.add(g);
-      printers.push({plane,gantry,head,off:i*.37%1,dur:13+i*1.7,sp:.9+i*.23});
+      printers.push({plane,gantry,head,glow,g,pm,stand,off:i*.37%1,dur:13+i*1.7,sp:.9+i*.23});
     }
     // vordere Reihe links und rechts der Figur, hintere Reihe versetzt
     [[-46,-16],[-31,-18],[-16,-16],[17,-18],[-54,-40],[-37,-42],[-21,-40],[-4,-42],[13,-40],[30,-42]].forEach((q,i)=>drucker(q[0],q[1],i));
@@ -225,7 +243,10 @@ function initStudio(){
       P.plane.constant=y;
       P.gantry.position.y=y+1+(k>.82&&!reduce?(k-.82)*9:0);
       P.head.position.x=reduce?0:Math.sin(t*.0021*P.sp+P.off*9)*2.9;
+      P.glow.visible=k<.82; P.glow.scale.setScalar(2+Math.sin(t*.012+P.off*20)*.5);
     }
+    for(let i=0;i<DN;i++){ let y=dPos[i*3+1]+dSp[i]*.012; if(y>28) y=0; dPos[i*3+1]=y; dPos[i*3]+=Math.sin(t*.0004+i)*.004; }
+    if(DN) dGeo.attributes.position.needsUpdate=true;
   }
 
   const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),100);
@@ -269,7 +290,7 @@ function initStudio(){
       const bb=new THREE.Box3().setFromObject(model), c=bb.getCenter(new THREE.Vector3());
       model.position.set(-c.x,(M.sockel?.8:0)-bb.min.y,-c.z);
       M.h=(M.sockel?.8:0)+(bb.max.y-bb.min.y);
-      cache[key]=model; cb(model);
+      cache[key]=model; if(key==='figur'){ try{ echteFiguren(model); }catch(e){} } cb(model);
     },undefined,()=>{ stage.classList.add('is-error'); });
   }
   function show(key,print){
@@ -344,6 +365,20 @@ function initStudio(){
 
   let visible=true; new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(hero);
   let last=performance.now(), drawnY=NaN, redrawUntil=0, tick=0;
+  // Kamerafahrt: beim Scrollen schwenkt die Kamera in die Werkstatt, der Mauszeiger verschiebt den Blick leicht
+  let sp=0, pmx=0, pmy=0, cs=0, cmx=0, cmy=0, heroH=hero.offsetHeight||1;
+  if(!reduce){
+    new ResizeObserver(()=>{ heroH=hero.offsetHeight||1; }).observe(hero);
+    addEventListener('scroll',()=>{ sp=Math.min(1,Math.max(0,scrollY/heroH)); },{passive:true});
+    if(matchMedia('(hover:hover) and (pointer:fine)').matches) hero.addEventListener('pointermove',e=>{ pmx=e.clientX/innerWidth-.5; pmy=e.clientY/innerHeight-.5; },{passive:true});
+  }
+  function kamera(){
+    const d=Math.abs(sp-cs)+Math.abs(pmx-cmx)+Math.abs(pmy-cmy);
+    cs+=(sp-cs)*.09; cmx+=(pmx-cmx)*.06; cmy+=(pmy-cmy)*.06;
+    const a=cs*.5+cmx*.12, R=42-cs*10;
+    cam.position.set(Math.sin(a)*R, 9+cs*8-cmy*1.6, Math.cos(a)*R); cam.lookAt(0,8-cs*1.5,0);
+    return d>.0006;
+  }
   const wake=()=>{ redrawUntil=performance.now()+1500; };
   stage.addEventListener('pointerdown',wake); $('dock').addEventListener('click',wake); new ResizeObserver(wake).observe(stage); wake();
   function loop(t){
@@ -352,7 +387,8 @@ function initStudio(){
     if(!visible || document.hidden) return;
     if(!dragging){ vel*=.93; rotY+=vel; idle+=dt; if(spinning && idle>.6) rotY+=dt*.3; }
     // Steht die Figur still, läuft nur die Werkstatt: dann reicht jedes zweite Bild
-    if(!printing && !dragging && t>redrawUntil && Math.abs(rotY-drawnY)<1e-4){ if(reduce || (++tick&1)) return; }
+    const faehrt=kamera();
+    if(!faehrt && !printing && !dragging && t>redrawUntil && Math.abs(rotY-drawnY)<1e-4){ if(reduce || (++tick&1)) return; }
     werkstatt(t);
     drawnY=rotY;
     fig.rotation.y=rotY;
@@ -431,3 +467,51 @@ document.querySelectorAll('[data-rondell]').forEach(r=>{
       const step=t=>{ const p=Math.min(1,(t-t0)/1200); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step);
     },{threshold:.6}).observe(el); });
 })();
+
+
+/* ---------- Laufband: zieht durch, Scrollen schiebt es an ---------- */
+document.querySelectorAll('[data-lauf]').forEach(el=>{
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  el.innerHTML+=el.innerHTML;
+  let w=0, x=0, last=0, vis=false, ly=scrollY, schub=0;
+  const mess=()=>{ w=el.scrollWidth/2; }; mess(); addEventListener('resize',mess); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(mess);
+  function step(t){ if(!vis) return; const dt=last?Math.min(50,t-last):16; last=t;
+    const dy=scrollY-ly; ly=scrollY; schub+=(dy*.8-schub)*.18;
+    x+=dt*.055+schub; if(w){ x%=w; if(x<0) x+=w; }
+    el.style.transform='translate3d('+(-x).toFixed(1)+'px,0,0) skewX('+Math.max(-8,Math.min(8,-schub*.35)).toFixed(2)+'deg)';
+    requestAnimationFrame(step); }
+  new IntersectionObserver(e=>{ const v=e[0].isIntersecting; if(v&&!vis){ vis=true; last=0; ly=scrollY; requestAnimationFrame(step); } vis=v; }).observe(el.parentNode);
+});
+
+/* ---------- Kacheln: neigen sich zum Zeiger, Lichtreflex wandert mit ---------- */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+  document.querySelectorAll('.tile,.pcard').forEach(el=>{
+    let pend=false, ex=0, ey=0;
+    el.addEventListener('pointermove',e=>{ ex=e.clientX; ey=e.clientY; if(pend) return; pend=true;
+      requestAnimationFrame(()=>{ pend=false; const r=el.getBoundingClientRect(), fx=(ex-r.left)/r.width, fy=(ey-r.top)/r.height;
+        el.style.transform='perspective(1100px) rotateX('+((.5-fy)*7).toFixed(2)+'deg) rotateY('+((fx-.5)*7).toFixed(2)+'deg) translateZ(0)';
+        el.style.setProperty('--gx',(fx*100).toFixed(1)+'%'); el.style.setProperty('--gy',(fy*100).toFixed(1)+'%'); el.classList.add('is-tilt'); }); },{passive:true});
+    el.addEventListener('pointerleave',()=>{ el.style.transform=''; el.classList.remove('is-tilt'); });
+  });
+}
+
+/* ---------- Schlussbalken: goldene Filamentbahnen fließen durchs Bild ---------- */
+document.querySelectorAll('canvas[data-fliess]').forEach(cv=>{
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches, x=cv.getContext('2d'); if(!x) return;
+  let W=0, H=0, vis=false, n=0; const dpr=Math.min(1.5,devicePixelRatio||1);
+  const size=()=>{ const r=cv.getBoundingClientRect(); W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); x.setTransform(dpr,0,0,dpr,0,0); if(still) draw(0); };
+  function draw(t){
+    x.clearRect(0,0,W,H); const N=W<700?16:30;
+    for(let i=0;i<N;i++){
+      const f=i/(N-1), base=H*(.08+f*.84), amp=H*.09;
+      const y=px=>base+Math.sin(px*.0042+t*.00045+i*.55)*amp+Math.sin(px*.011-t*.0007+i*1.3)*amp*.35;
+      x.beginPath(); for(let px=-20;px<=W+20;px+=22){ const yy=y(px); px<0?x.moveTo(px,yy):x.lineTo(px,yy); }
+      x.strokeStyle='rgba(213,163,74,'+(.07+.2*Math.abs(Math.sin(i*1.7))).toFixed(3)+')'; x.lineWidth=1.1; x.stroke();
+      if(i%3===0){ const hx=((t*.05*(1+f)+i*173)%(W+200))-100, hy=y(hx), g=x.createRadialGradient(hx,hy,0,hx,hy,26);
+        g.addColorStop(0,'rgba(255,214,140,.9)'); g.addColorStop(.25,'rgba(213,163,74,.35)'); g.addColorStop(1,'rgba(213,163,74,0)'); x.fillStyle=g; x.fillRect(hx-26,hy-26,52,52); }
+    }
+  }
+  function step(t){ if(!vis) return; if((n++&1)===0) draw(t); requestAnimationFrame(step); }
+  new ResizeObserver(size).observe(cv); size();
+  if(!still) new IntersectionObserver(e=>{ const v=e[0].isIntersecting; if(v&&!vis){ vis=true; requestAnimationFrame(step); } vis=v; }).observe(cv);
+});
