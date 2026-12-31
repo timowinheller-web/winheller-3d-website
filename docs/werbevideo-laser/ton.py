@@ -1,7 +1,7 @@
 """Erzeugt Musik und Geräusche komplett rechnerisch (keine fremden Samples). Aufruf: python ton.py <ziel.wav>"""
 import numpy as np,sys,wave
 from scipy.signal import butter,sosfilt
-SR=48000;FPS=25;D=dict(zahl=65,gravur=95,puzzle=105,tasse=65,serie=75,ende=90)
+SR=48000;FPS=25;D=dict(zahl=65,gravur=95,puzzle=105,licht=70,tasse=60,geschenke=75,serie=70,ende=85)
 T0={};a=0
 for k,v in D.items():T0[k]=a/FPS;a+=v
 L=a/FPS;n=int(L*SR);M=np.zeros((n,2));R=np.random.default_rng(2);FXB=np.zeros((n,2))
@@ -51,11 +51,14 @@ def laser(t,d,g=.03,tempo=.83*FPS):
 for k in list(T0)[1:]: whoosh(T0[k])
 for q in range(9): tick(T0['zahl']+(4+q*3.4)/FPS,1100+q*90,.10)       # Zähler
 ton(T0['zahl']+34/FPS,(67,71,74),.07)
-laser(T0['gravur']+6/FPS,72/FPS);ton(T0['gravur']+80/FPS,(74,79,83),.08)
-laser(T0['puzzle']+4/FPS,28/FPS,.034,1.25*FPS);whoosh(T0['puzzle']+46/FPS,.8,.10);whoosh(T0['puzzle']+76/FPS,.7,.07)
+laser(T0['gravur']+6/FPS,72/FPS,.03,.62*FPS);ton(T0['gravur']+80/FPS,(74,79,83),.08)
+laser(T0['puzzle']+4/FPS,28/FPS,.034,.55*FPS);whoosh(T0['puzzle']+46/FPS,.8,.10);whoosh(T0['puzzle']+76/FPS,.7,.07)
 tick(T0['puzzle']+98/FPS,700,.30);tick(T0['puzzle']+98/FPS,1400,.12);ton(T0['puzzle']+99/FPS,(79,83),.06)
 u=np.arange(int(1.4*SR))/SR;put(np.sin(2*np.pi*(300*u+90*u*u))*np.sin(np.pi*u/1.4)**2,T0['tasse']+6/FPS,.03,B=FXB);ton(T0['tasse']+41/FPS,(71,74,79),.08)
 for q in range(6): tick(T0['serie']+(10+q*8)/FPS,880+q%3*110,.10)
+for f0,ms in((8,(72,79)),(20,(76,83)),(32,(79,86))):   # Leuchtschilder gehen an
+    tick(T0['licht']+f0/FPS,3200,.06);u=np.arange(int(1.2*SR))/SR;put(np.sin(2*np.pi*100*u)*np.exp(-u*3)*np.minimum(u/.02,1),T0['licht']+f0/FPS,.05,B=FXB);ton(T0['licht']+(f0+1)/FPS,ms,.06)
+for q in range(4): tick(T0['geschenke']+(18+q*5)/FPS,520+q*70,.16)   # Buchstaben fallen aufs Brett
 ton(T0['ende']+.45,(74,79,83,86),.09)
 X=M+FXB;X=fil(X,32,'high');X*=np.minimum(1,np.arange(n)/(.25*SR))[:,None]*np.minimum(1,np.arange(n)[::-1]/(1.1*SR))[:,None]
 X=np.tanh(X/np.abs(X).max()*1.5)*.80

@@ -39,6 +39,35 @@ def herz(cx,cy,s):
     t=np.linspace(0,2*np.pi,80);d.polygon([(cx+s*16*math.sin(a)**3,cy-s*(13*math.cos(a)-5*math.cos(2*a)-2*math.cos(3*a)-math.cos(4*a))) for a in t],fill=255)
 herz(900,800,4.2);d.line((330,800,790,800),fill=255,width=8);d.line((1010,800,1470,800),fill=255,width=8);im.save(Z+'/tasse.png')
 im=Image.new('L',(1800,900),0);d=ImageDraw.Draw(im);d.ellipse((560,110,1240,790),outline=255,width=16);mitte(d,'DEIN',HD(210),230,1800,8);mitte(d,'LOGO',HD(210),420,1800,8);im.save(Z+'/tasse_logo.png')
+# ---- Leuchtschilder 1300 x 900
+def stern(d,cx,cy,r,fill=255): d.polygon([(cx+(r if i%2==0 else r*.42)*math.sin(i*math.pi/5),cy-(r if i%2==0 else r*.42)*math.cos(i*math.pi/5)) for i in range(10)],fill=fill)
+im=Image.new('L',(1300,900),0);d=ImageDraw.Draw(im);d.ellipse((120,90,520,490),fill=255);d.ellipse((230,50,590,410),fill=0)   # Mond
+for x,y,r in((640,150,46),(820,300,30),(1010,130,58),(1130,330,34),(560,420,26)): stern(d,x,y,r)
+mitte(d,'Mila',HD(380),440,1300,14);d.rounded_rectangle((20,20,1280,880),radius=70,outline=255,width=8);im.save(Z+'/l_mila.png')
+im=Image.new('L',(1300,900),0);d=ImageDraw.Draw(im)
+for ox in(-530,510): d.polygon([(ox+650+x*.62,40+y*.62) for x,y in((50,0),(-180,410),(-10,410),(-90,730),(200,280),(20,280),(150,0))],fill=255)   # Blitze
+mitte(d,'NOAH',HD(370),170,1300,6)
+mitte(d,'GAME ZONE',BR(84),700,1300,26);d.line((90,840,1210,840),fill=255,width=10);im.save(Z+'/l_noah.png')
+im=Image.new('L',(1300,900),0);d=ImageDraw.Draw(im)
+for i in range(12):   # Zahnrad
+    a=i*math.pi/6;d.polygon([(650+r*math.cos(a+da),230+r*math.sin(a+da)) for r,da in((150,-.13),(205,-.09),(205,.09),(150,.13))],fill=255)
+d.ellipse((490,70,810,390),fill=255);d.ellipse((575,155,725,305),fill=0)
+mitte(d,'OPAS',HD(230),410,1300,30);mitte(d,'WERKSTATT',HD(230),620,1300,12);d.rounded_rectangle((20,20,1280,880),radius=40,outline=255,width=8);im.save(Z+'/l_opa.png')
+# ---- Flaschen: Name läuft hochkant, 400 x 1400
+def hoch(t,n,sub=None):
+    q=Image.new('L',(1400,400),0);d=ImageDraw.Draw(q);mitte(d,t,HD(250),30 if sub else 60,1400,22)
+    if sub: mitte(d,sub,BR(50),310,1400,14)
+    q.rotate(90,expand=True).save(Z+'/'+n)
+hoch('LENA','f_lena.png','LÄUFT.');hoch('JONAS','f_jonas.png');hoch('COACH TOM','f_coach.png','SV 1924')
+# ---- Hundemarke 800 x 400, Medaille 800, Hausschild 1400 x 900, Zollstock 2000 x 180
+for n,t in(('m_luna.png','LUNA'),('m_balu.png','BALU')):
+    im=Image.new('L',(800,400),0);d=ImageDraw.Draw(im);mitte(d,t,HD(210),40,800,14);mitte(d,'0151 000 000',BR(48),290,800,6);im.save(Z+'/'+n)
+im=Image.new('L',(800,800),0);d=ImageDraw.Draw(im);d.ellipse((40,40,760,760),outline=255,width=12);mitte(d,'1.',HD(330),110,800);mitte(d,'PLATZ',HD(150),400,800,10);mitte(d,'STADTLAUF 2027',BR(42),590,800,6);im.save(Z+'/medaille.png')
+im=Image.new('L',(1400,900),0);d=ImageDraw.Draw(im);mitte(d,'12',HD(560),-40,1400,20);d.line((250,620,1150,620),fill=255,width=8);mitte(d,'FAMILIE WINTER',BR(96),680,1400,16);im.save(Z+'/haus.png')
+im=Image.new('L',(2000,180),0);d=ImageDraw.Draw(im)
+for i in range(0,2000,20): d.line((i,0,i,70 if i%200==0 else 45 if i%100==0 else 24),fill=255,width=5)
+for i in range(1,10): d.text((i*200+10,54),str(i),font=HD(64),fill=255)
+mitte(d,'DEIN LOGO  ·  MEISTERBETRIEB',BR(54),112,2000,12);im.save(Z+'/zoll.png')
 # Puzzlefoto: echte Figuren aus der Werkstatt, Hochformat 3:4
 f=Image.open(DOCS+'/bilder-quellen/echt/zwei-hunde.jpg').convert('RGB');w,h=f.size;f=f.crop((int(w*.26),int(h*.155),int(w*.78),int(h*.155)+int(w*.52*4/3)))
 f.resize((1200,1600),Image.LANCZOS).save(Z+'/foto.jpg',quality=93)

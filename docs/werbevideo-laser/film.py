@@ -1,12 +1,12 @@
 """Rendert den Werbefilm "Laser, Schnitt und Druck" mit Blender (Python-Modul bpy, Cycles).
-Aufruf: python3 film.py -- <texturordner> <zielordner> <szene> [bild ...]   szene: zahl gravur puzzle tasse serie ende
+Aufruf: python3 film.py -- <texturordner> <zielordner> <szene> [bild ...]   szene: zahl gravur puzzle licht tasse geschenke serie ende
 Umgebung: SKALA=100 (Prozent von 1080x1920), SPP=24. Vorhandene Bilder werden übersprungen."""
 import bpy,sys,os,math,numpy as np
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon,delaunay_2d_cdt
 HIER=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HIER);import puzzle as PZ
 ARG=sys.argv[sys.argv.index('--')+1:];TEX,ZIEL,SZENE=ARG[:3];FPS=25
-DAUER=dict(zahl=65,gravur=95,puzzle=105,tasse=65,serie=75,ende=90)
+DAUER=dict(zahl=65,gravur=95,puzzle=105,licht=70,tasse=60,geschenke=75,serie=70,ende=85)
 FONTS=os.path.dirname(HIER)+'/werbevideo/fonts/'
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
 def lin(h): return tuple(((int(h[i:i+2],16)/255+.055)/1.055)**2.4 if int(h[i:i+2],16)>10 else int(h[i:i+2],16)/3295 for i in(0,2,4))
@@ -217,6 +217,56 @@ def anhaenger(loc=(0,0,0),par=None,rz=0):
     e=obj('anh',None,loc,par);e.rotation_euler[2]=math.radians(rz);platte(1.0,.36,.03,.09,holz('E2BE8A','C39A60','x'),par=e,loch=(.035,-.41,0))
     decal(gravmat('logo_breit.png',BRAND),.66,.224,(.06,0,.0312),e)
     a=np.linspace(0,2*np.pi,17);dreh([(.10+.011*math.cos(t),.011*math.sin(t)) for t in a],mat('ring',(.8,.8,.82),.2,1),(-.50,0,.035),e,n=40,rot=(0,14,0));return e
+def leuchtschild(datei,farbe,loc=(0,0,0),par=None,rz=0,w=1.3,h=.9):
+    """Acrylplatte mit Gravur, von unten beleuchtet; liefert (objekt, schalter(0..1))"""
+    e=obj('ls',None,loc,par);e.rotation_euler[2]=math.radians(rz);box((w+.18,.28,.10),(0,0,.05),holz('7A5230','4E3018','x'),e,bev=.012)
+    g=mat('acryl',(1,1,1),.03);q=N(g);lw=q.new('ShaderNodeLayerWeight');lw.inputs[0].default_value=.12;tr=q.new('ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(.93,.95,.96,1)
+    gl=q.new('ShaderNodeBsdfGlossy');gl.inputs['Roughness'].default_value=.04;mx=q.new('ShaderNodeMixShader');q.link(lw.outputs['Fresnel'],mx.inputs[0]);q.link(tr.outputs[0],mx.inputs[1]);q.link(gl.outputs[0],mx.inputs[2]);q.link(mx.outputs[0],q.out.inputs[0])
+    box((w,.022,h),(0,0,.10+h/2),g,e,bev=.004)
+    m=mat('leucht');n=N(m);t=n.new('ShaderNodeTexImage');t.image=bild(datei);t.extension='CLIP';S=n.new('ShaderNodeValue');S.name='S';S.outputs[0].default_value=1
+    em=n.new('ShaderNodeEmission');em.inputs[0].default_value=(*farbe,1);n.link(n.math('ADD',n.math('MULTIPLY',S.outputs[0],3.2),.05),em.inputs[1])
+    t2=n.new('ShaderNodeBsdfTransparent');m2=n.new('ShaderNodeMixShader');n.link(t.outputs[0],m2.inputs[0]);n.link(t2.outputs[0],m2.inputs[1]);n.link(em.outputs[0],m2.inputs[2]);n.link(m2.outputs[0],n.out.inputs[0])
+    d=decal(m,w*.94,h*.94,(0,-.0125,.10+h/2),e);d.rotation_euler=(math.pi/2,0,0)
+    sm=mat('led',(1,1,1),emit=1,ecol=farbe);box((w*.98,.03,.014),(0,0,.107),sm,e,bev=0)
+    l=bpy.data.lights.new('ll','AREA');l.size=w*.8;l.color=farbe;lo=obj('ll',l,(0,-.32,.30),e);lo.rotation_euler=(math.radians(-60),0,0)
+    def schalter(k): S.outputs[0].default_value=k;sm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=12*k;l.energy=26*k
+    schalter(1);return e,schalter
+def flasche(farbe,maske,loc=(0,0,0),par=None,rz=0):
+    e=obj('fl',None,loc,par);e.rotation_euler[2]=math.radians(rz);dreh([(0,0),(.15,0),(.17,.02),(.17,.80),(.15,.90),(.10,.96),(.10,1.0)],mat('lack',lin(farbe),.42),par=e,n=64)
+    dreh([(.108,.98),(.108,1.14),(.10,1.16),(0,1.16)],mat('stahl',(.72,.72,.74),.28,1),par=e,n=48);zyl_decal(gravmat(maske,(.93,.93,.93),.45),.1712,.13,.75,-31,31,e);return e
+def namensbrett(name,loc=(0,0,0),par=None,rz=0):
+    e=obj('nb',None,loc,par);e.rotation_euler[2]=math.radians(rz);n=len(name);platte(.38*n+.28,.66,.05,.09,holz(),par=e);F=['E4572E','F2B134','4C9F70','3A7CA5','9B5DE5']
+    return e,[text(c,.50,.03,mat('bunt',lin(F[i%5]),.38),((i-(n-1)/2)*.38,0,.085),e) for i,c in enumerate(name)]
+def marke(maske,farbe,loc=(0,0,0),par=None,rz=0):
+    e=obj('hm',None,loc,par);e.rotation_euler[2]=math.radians(rz);m=mat('elox',lin(farbe),.30,1);h=.025
+    for sx in(-1,1):
+        for sy in(-1,1): dreh([(0,0),(.11,0),(.11,h),(0,h)],m,(sx*.27,sy*.085,0),e,n=32)
+    box((.54,.2,h+.001),(0,0,h/2),m,e,bev=0);decal(gravmat(maske,(.95,.95,.95),.5),.42,.21,(0,0,h+.002),e)
+    a=np.linspace(0,2*np.pi,17);dreh([(.07+.009*math.cos(t),.009*math.sin(t)) for t in a],mat('ring',(.8,.8,.82),.2,1),(-.40,0,.02),e,n=32,rot=(0,10,0));return e
+def medaille(loc=(0,0,0),par=None,rz=0):
+    e=obj('med',None,loc,par);e.rotation_euler[2]=math.radians(rz);G=mat('mgold',lin('E0B04C'),.38,1)
+    for x,c,w in((-.075,'B3202A',9),(.075,'1D3A6B',-9)):
+        b=box((.15,1.0,.008),(x-.012*w,.76,.004),mat('band',lin(c),.7),e,bev=0);b.rotation_euler[2]=math.radians(w)
+    dreh([(0,0),(.30,0),(.32,.012),(.32,.035),(.30,.047),(.27,.04),(0,.04)],G,par=e,n=72);decal(gravmat('medaille.png',lin('3A2606'),.6),.52,.52,(0,0,.0412),e);return e
+def bergbild(loc=(0,0,0),par=None):
+    """Wandbild aus geschnittenen Holzschichten; liegt lokal in der xy-Ebene"""
+    e=obj('bb',None,loc,par);W,H=1.5,1.05;flaeche([rund(W,H,.02)],.02,mat('himmel',lin('F3E3C3'),.6),par=e,bev=.002)
+    flaeche([kreis2(.15,.30,.20)],.014,mat('sonne',GOLD,.25,1),(0,0,.02),e,bev=.002);r=np.random.default_rng(4)
+    for k,c in enumerate(('D9B27A','B8874C','8E5E30','5E3A1B')):
+        p1,p2,f1,f2=r.uniform(0,6,2).tolist()+r.uniform(3.2,5.2,2).tolist();b=-H/2+H*(.60-.14*k);X=np.linspace(-W/2,W/2,90)
+        Y=b+.20*np.abs(np.sin(X*f1+p1))*(1-.15*k)+.07*np.sin(X*f2*2.3+p2);flaeche([[(-W/2,-H/2)]+list(zip(X.tolist(),Y.tolist()))+[(W/2,-H/2)]],.022,mat('schicht',lin(c),.55),(0,0,.02+k*.022),e,bev=.002)
+    D=mat('rahmen',lin('3A2414'),.5)
+    for x,y,w,h in((0,H/2+.03,W+.12,.06),(0,-H/2-.03,W+.12,.06),(-W/2-.03,0,.06,H),(W/2+.03,0,.06,H)): box((w,h,.13),(x,y,.065),D,e,bev=.006)
+    return e
+def hausschild(loc=(0,0,0),par=None):
+    e=obj('hs',None,loc,par);box((1.3,.84,.05),(0,0,.025),schiefer(),e,bev=.006);decal(gravmat('haus.png',lin('D8D4CB'),.6),1.2,.77,(0,0,.0512),e);return e
+def zollstock(loc=(0,0,0),par=None,rz=0,n=3,w=14):
+    e=obj('zs',None,loc,par);e.rotation_euler[2]=math.radians(rz);Y=mat('zgelb',lin('F2C230'),.38);M=mat('messing',lin('C9A24A'),.25,1);p=np.zeros(2)
+    for i in range(n):
+        a=math.radians(w if i%2==0 else 180-w);q=p+np.array([math.cos(a),math.sin(a)]);c=(p+q)/2;z=.017*(i%2)
+        b=box((1.06,.09,.016),(c[0],c[1],z+.008),Y,e,bev=.003,seg=2);b.rotation_euler[2]=math.radians(w if i%2==0 else -w);decal(gravmat('zoll.png',lin('1C1C1E'),.5),1.0,.086,(0,0,.0092),b)
+        dreh([(0,0),(.03,0),(.03,.038),(0,.038)],M,(q[0],q[1],0),e,n=24);p=q
+    return e
 def fotomat():
     m=mat('foto',rough=.42);n=N(m);t=n.new('ShaderNodeTexImage');t.image=bild('foto.jpg',True);n.link(t.outputs[0],n.b.inputs['Base Color']);return m
 PW,PH,PD,NX,NY=1.8,2.4,.04,4,5
@@ -291,12 +341,31 @@ def s_puzzle():
         else:
             t=(f-38)/66;kamera(kreis((0,0),3.2-.3*ease(t),10-20*ease(t),7.4-.5*ease(t)),(0,.95-.1*ease(t),.0),35,3.2,(0,0,.1))
     return up
+def s_licht():
+    """dunkler Raum: drei Leuchtschilder gehen nacheinander an"""
+    box((14,9,.2),(0,1.5,-.1),mat('boden',lin('1A191B'),.22),bev=.03);box((30,.2,16),(0,6.5,5),mat('wand',lin('161618'),.8),bev=0);D=mat('sockel',lin('242428'),.45)
+    box((2.6,.7,1.0),(0,1.7,.5),D,bev=.02);licht((-3,-3.5,4),(0,.5,.6),55,2.5,(.75,.82,1));licht((3,2,3),(0,1,1),30,2,(1,.7,.5));welt((.015,.015,.02),1)
+    mil=leuchtschild('l_mila.png',(1,.66,.30),(-.60,1.62,1.0),rz=10);opa=leuchtschild('l_opa.png',(1,.30,.10),(.60,1.72,1.0),rz=-10);mil[0].scale=opa[0].scale=(.8,)*3
+    Z=[(mil[1],8),(leuchtschild('l_noah.png',(.10,.80,1),(.05,-.35,0),rz=-5)[1],20),(opa[1],32)]
+    def up(f):
+        for sch,f0 in Z: sch(0 if f<f0 else .25 if f-f0 in(2,3) else min(1,(f-f0+1)/4))
+        t=f/69;kamera((-.75+1.3*ease(t),-6.3+.8*ease(t),1.9+.2*ease(t)),(0,.8,1.12),33,2.6,(0,-.35,.6))
+    return up
+def s_geschenke():
+    """Geschenke für alle: Wandbild, Hausschild, Namensbrett, Hundemarken, Medaille"""
+    studio();bb=bergbild((.28,2.05,.66));bb.rotation_euler=(math.radians(78),0,math.radians(-6));box((1.3,.3,.9),(.30,2.42,.45),holz(laengs='x'),bev=.02)
+    hs=hausschild((-.62,1.18,.44));hs.rotation_euler=(math.radians(72),0,math.radians(12));box((.9,.14,.07),(-.62,1.42,.035),holz(laengs='x'),bev=.01);box((.9,.14,.07),(-.66,1.00,.035),holz(laengs='x'),bev=.01)
+    nb,B=namensbrett('EMIL',(.08,.15,0),rz=-5);marke('m_luna.png','1F8A8A',(-.52,-.80,0),rz=14);marke('m_balu.png','D94F7A',(-.38,-1.22,0),rz=-9);medaille((.52,-1.25,0),rz=-8)
+    def up(f):
+        for i,o in enumerate(B):
+            k=(f-9-i*5)/11;o.hide_render=k<=0;o.location[2]=.085+(1-back(k))*1.1;o.rotation_euler[2]=(1-eout(k))*.9
+        t=f/74;kamera((.95-1.6*ease(t),-6.7+.7*ease(t),3.7-.45*ease(t)),(0,.50,.72),33,2.8,(0,.15,.2))
+    return up
 def s_tasse():
     studio();e,gm=tasse((0,-.2,0));e2,_=tasse((1.15,1.25,0),'2B2B2D','tasse_logo.png',GOLD,metal=1);e2.rotation_euler[2]=math.radians(-18)
-    for i in range(4): untersetzer((-1.2,1.2,i*.052),rz=i*37)
-    u=untersetzer((-1.02,.52,.375));u.rotation_euler=(math.radians(62),0,math.radians(-14))
+    flasche('1F6F78','f_lena.png',(-.92,1.05,0),rz=14);flasche('E2725B','f_jonas.png',(-.45,1.85,0),rz=6);flasche('F2C230','f_coach.png',(.42,2.15,0),rz=-4)
     def up(f):
-        t=f/64;setV(gm,(f-6)/34 if f<40 else 2,0);e.rotation_euler[2]=math.radians(38-52*ease(t))
+        t=f/59;setV(gm,(f-6)/34 if f<40 else 2,0);e.rotation_euler[2]=math.radians(38-52*ease(t))
         kamera(kreis((0,-.2),4.7-.9*ease(t),-8+16*ease(t),1.75-.25*ease(t)),(0,-.1,.92-.12*ease(t)),33,2.2,(0,-.6,.5))
     return up
 def s_serie():
@@ -308,21 +377,22 @@ def s_serie():
     for k,(x,n) in enumerate(((-.82,6),(.12,4),(.98,5))):
         for i in range(n): untersetzer((x,.62+.10*math.cos(k*2),i*.052),rz=i*41+k*20)
     u=untersetzer((-.36,.06,.388));u.rotation_euler=(math.radians(66),0,math.radians(-10))
-    for j in range(3):
-        for i,x in enumerate((-.47,.53)): anhaenger((x+.03*math.sin(j*2+i),-.80-j*.40,0),rz=4*math.sin(j*1.7+i*2)).scale=(.8,)*3
+    for j in range(2):
+        for i,x in enumerate((-.47,.53)): anhaenger((x+.03*math.sin(j*2+i),-.66-j*.36,0),rz=4*math.sin(j*1.7+i*2)).scale=(.8,)*3
+    zollstock((-.52,-1.95,0),rz=2)
     def up(f):
-        t=f/74;kamera((-.95+1.7*ease(t),-6.7+.8*ease(t),3.6-.45*ease(t)),(0,.60,.50),33,2.8,(0,.2,.3))
+        t=f/69;kamera((-.95+1.7*ease(t),-6.7+.8*ease(t),3.6-.45*ease(t)),(0,.60,.50),33,2.8,(0,.2,.3))
     return up
 def s_ende():
     studio();st=obj('st',None,(-.52,1.62,0));e,_=brett(par=st);e.location=(0,-.30,.95);e.rotation_euler=(math.radians(62),0,0);st.rotation_euler[2]=math.radians(7);st.scale=(.66,)*3
     box((1.0,.5,.9),(0,.42,.45),holz(laengs='x'),st,bev=.02)
-    t1,_=tasse((.52,1.40,0));t1.rotation_euler[2]=math.radians(24);t2,_=tasse((1.02,2.15,0),'2B2B2D','tasse_logo.png',GOLD,metal=1);t2.rotation_euler[2]=math.radians(-30)
+    t1,_=tasse((.52,1.40,0));t1.rotation_euler[2]=math.radians(24);box((1.2,.6,.62),(.66,2.45,.31),holz(laengs='x'),bev=.02);leuchtschild('l_mila.png',(1,.66,.30),(.66,2.40,.62),rz=-8)[0].scale=(.8,)*3;flasche('1F6F78','f_lena.png',(1.02,1.72,0),rz=-10)
     p,T=puzzle((-.44,-.74,0),s=.52);p.rotation_euler[2]=math.radians(8);o=T[3][0];o.location=(o.location[0]+.50,o.location[1]-.30,PD);o.rotation_euler[2]=.5
     for i in range(4): untersetzer((.55,-.50,i*.052*.8),rz=i*37).scale=(.8,)*3
     anhaenger((.44,-1.40,0),rz=8).scale=(.72,)*3;anhaenger((.50,-1.10,0),rz=-5).scale=(.72,)*3
     lo=logo3d((0,1.6,2.62));licht((-1.5,-2.5,4.4),(0,1.6,3),60,1.2,(1,.9,.75));licht((1.8,-1,3.0),(0,1.6,3),30,.8,(1,.85,.6))
     def up(f):
-        t=f/89;k=eout((f-2)/24);lo.rotation_euler=(0,0,(1-k)*2.6+.16*math.sin(t*2.2-.6));lo.scale=(max(k,.001),)*3
+        t=f/84;k=eout((f-2)/24);lo.rotation_euler=(0,0,(1-k)*2.6+.16*math.sin(t*2.2-.6));lo.scale=(max(k,.001),)*3
         kamera((-.55+.55*ease(t),-7.9+.4*ease(t),3.5),(0,.3,1.30),30,3.6,(0,0,.5))
     return up
 up=globals()['s_'+SZENE]()

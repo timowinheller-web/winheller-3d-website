@@ -2,7 +2,7 @@
 import sys,os,subprocess,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 HIER=os.path.dirname(os.path.abspath(__file__));FO=os.path.dirname(HIER)+'/werbevideo/fonts/'
-W,H,FPS=1080,1920,25;D=dict(zahl=65,gravur=95,puzzle=105,tasse=65,serie=75,ende=90);BL=3
+W,H,FPS=1080,1920,25;D=dict(zahl=65,gravur=95,puzzle=105,licht=70,tasse=60,geschenke=75,serie=70,ende=85);BL=3
 F=lambda n,s:ImageFont.truetype(FO+n,s);HD=lambda s:F('BarlowCondensed-700-latin.ttf',s);BD=lambda s:F('Barlow-500-latin.ttf',s)
 def BR(s):
     f=F('Montserrat-600-latin.ttf',s)
@@ -17,8 +17,10 @@ LI=('_',None,GO,0)                   # goldene Linie
 TX=dict(zahl=[(3,61,130,[('#',HD(260),GO,0),('Drucke für euch.',HD(118),WE,0)]),(36,61,560,[LI,('Und ihr wolltet mehr.',BD(56),ST,0)])],
  gravur=[(4,90,120,[KI('ALSO RÜSTEN WIR AUF'),('Lasergravur.',HD(178),GO,0),LI,('Auf Holz und Schiefer.',BD(54),ST,0)])],
  puzzle=[(5,100,120,[KI('SCHNEIDEN + BEDRUCKEN'),('Dein Foto als Puzzle.',HD(132),WE,0),LI,('Bedruckt und zugeschnitten.',BD(54),ST,0)])],
- tasse=[(4,61,120,[KI('BEDRUCKEN'),('Tassen bedruckt.',HD(150),WE,0),LI,('Mit Namen, Spruch oder Logo.',BD(54),ST,0)])],
- serie=[(4,71,92,[KI('FÜR HANDWERK & FIRMEN'),('Kleinserien',HD(150),WE,0),('mit deinem Logo.',HD(150),GO,0),LI,('Werbegeschenke, Schilder, Anhänger.',BD(50),ST,0)])],
+ licht=[(4,66,120,[KI('NEU: LEUCHTSCHILDER'),('Dein Name in Licht.',HD(140),WE,0),LI,('Kinderzimmer, Gaming-Ecke, Werkstatt.',BD(50),ST,0)])],
+ tasse=[(4,56,120,[KI('BEDRUCKEN + GRAVIEREN'),('Tassen & Flaschen.',HD(140),WE,0),LI,('Mit Namen, Spruch oder Logo.',BD(54),ST,0)])],
+ geschenke=[(4,71,92,[KI('FÜR ALLE, DIE DU MAGST'),('Geschenke, die es',HD(132),WE,0),('nur einmal gibt.',HD(132),GO,0),LI,('Für Kinder, Hundefans, Vereine, Zuhause.',BD(48),ST,0)])],
+ serie=[(4,66,92,[KI('FÜR HANDWERK & FIRMEN'),('Kleinserien',HD(150),WE,0),('mit deinem Logo.',HD(150),GO,0),LI,('Werbegeschenke, Schilder, Zollstöcke.',BD(50),ST,0)])],
  ende=[(10,999,436,[('WINHELLER 3D MANUFAKTUR',BR(38),WE,5)]),(14,999,500,[('Drucken. Gravieren. Schneiden.',HD(86),WE,0)]),(24,999,618,[('>Jetzt anfragen',HD(60),AN,0)]),(32,999,738,[('winheller-3d.com',BD(46),GO,2)])])
 def breite(t,f,sp): return sum(f.getlength(c)+sp for c in t)-sp if sp else f.getbbox(t)[2]-f.getbbox(t)[0]
 def zeile(im,t,f,col,sp,y,k,aus):
@@ -39,16 +41,16 @@ def zeile(im,t,f,col,sp,y,k,aus):
     im.alpha_composite(L,((W-w)//2-px,int(y)));return h+(50 if knopf else 0)
 yy=np.linspace(0,1,H)[:,None]
 VER=np.clip(1-yy/.40,0,1)**1.2
-STK=dict(zahl=.60,gravur=.72,puzzle=.55,tasse=.45,serie=.50,ende=.30)
+STK=dict(zahl=.60,gravur=.72,puzzle=.55,licht=.30,tasse=.45,geschenke=.50,serie=.50,ende=.30)
 RAD=np.hypot((np.arange(W)/W-.5)[None,:],yy-.5)
 def bild(ordner,s,f):
     im=Image.open(f'{ordner}/{s}_{f:04d}.png').convert('RGB').resize((W,H),Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6,35,2))
     a=np.asarray(im,np.float32)
-    if s in('gravur','puzzle'):   # Glühen um den Brennpunkt
-        g=np.clip((a.min(2)-232)/20,0,1)
+    if s in('gravur','puzzle','licht','ende'):   # Glühen um Brennpunkt und Leuchtschilder
+        g=np.clip((a.min(2)-232)/20,0,1) if s!='licht' else np.clip((a.max(2)-215)/30,0,1)*.8
         if g.max()>0:
             gl=Image.fromarray((a*g[...,None]).astype('uint8')).resize((W//4,H//4),Image.BILINEAR).filter(ImageFilter.GaussianBlur(9)).resize((W,H),Image.BILINEAR)
-            a=a+np.asarray(gl,np.float32)*np.array([1.5,1.05,.6])
+            a=a+np.asarray(gl,np.float32)*(np.array([1.5,1.05,.6]) if s!='licht' else 1.1)
     a=np.clip(a,0,255)/255;a=a+.10*(a*a*(3-2*a)-a)*2.2;m=a.mean(2,keepdims=True);a=(m+(a-m)*1.07)*np.array([1.015,1.0,.975])*255   # Kontrastkurve, etwas wärmer
     st=STK[s]
     if s!='ende':
