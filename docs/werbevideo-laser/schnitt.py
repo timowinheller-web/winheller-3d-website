@@ -20,8 +20,8 @@ TX=dict(zahl=[(3,61,130,[('#',HD(260),GO,0),('Drucke für euch.',HD(118),WE,0)])
  licht=[(4,66,120,[KI('NEU: LEUCHTSCHILDER'),('Dein Name in Licht.',HD(140),WE,0),LI,('Kinderzimmer, Gaming-Ecke, Werkstatt.',BD(50),ST,0)])],
  tasse=[(4,56,120,[KI('BEDRUCKEN + GRAVIEREN'),('Tassen & Flaschen.',HD(140),WE,0),LI,('Mit Namen, Spruch oder Logo.',BD(54),ST,0)])],
  geschenke=[(4,71,92,[KI('FÜR ALLE, DIE DU MAGST'),('Geschenke, die es',HD(132),WE,0),('nur einmal gibt.',HD(132),GO,0),LI,('Für Kinder, Hundefans, Vereine, Zuhause.',BD(48),ST,0)])],
- serie=[(4,66,92,[KI('FÜR HANDWERK & FIRMEN'),('Kleinserien',HD(150),WE,0),('mit deinem Logo.',HD(150),GO,0),LI,('Werbegeschenke, Schilder, Zollstöcke.',BD(50),ST,0)])],
- ende=[(10,999,436,[('WINHELLER 3D MANUFAKTUR',BR(38),WE,5)]),(14,999,500,[('Drucken. Gravieren. Schneiden.',HD(86),WE,0)]),(24,999,618,[('>Jetzt anfragen',HD(60),AN,0)]),(32,999,738,[('winheller-3d.com',BD(46),GO,2)])])
+ serie=[(4,66,70,[KI('FÜR HANDWERK & FIRMEN'),('Kleinserien',HD(128),WE,0),('mit deinem Logo.',HD(128),GO,0),LI,('Werbegeschenke, Schilder, Zollstöcke.',BD(50),ST,0)])],
+ ende=[(10,999,436,[('WINHELLER 3D MANUFAKTUR',BR(38),WE,5)]),(14,999,500,[('Drucken. Gravieren. Schneiden.',HD(86),WE,0)]),(24,999,622,[('>Jetzt anfragen auf winheller-3d.com',HD(54),AN,0)])])
 def breite(t,f,sp): return sum(f.getlength(c)+sp for c in t)-sp if sp else f.getbbox(t)[2]-f.getbbox(t)[0]
 def zeile(im,t,f,col,sp,y,k,aus):
     """Zeile schiebt sich hinter einer Kante hoch; '_' = Linie, die aus der Mitte wächst; '>' = Schaltfläche"""
