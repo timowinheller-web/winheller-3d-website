@@ -3,7 +3,7 @@ Aufruf: python3 film.py -- <texturordner> <zielordner> <szene> [bild ...]   szen
 Umgebung: SKALA=100 (Prozent von 1080x1920), SPP=24. Vorhandene Bilder werden übersprungen."""
 import bpy,sys,os,math,numpy as np
 from mathutils import Vector
-from mathutils.geometry import tessellate_polygon
+from mathutils.geometry import tessellate_polygon,delaunay_2d_cdt
 HIER=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HIER);import puzzle as PZ
 ARG=sys.argv[sys.argv.index('--')+1:];TEX,ZIEL,SZENE=ARG[:3];FPS=25
 DAUER=dict(zahl=65,gravur=95,puzzle=105,tasse=65,serie=75,ende=90)
@@ -55,7 +55,11 @@ def holz(hell='DDB47C',dunkel='B8874C',laengs='y'):
     if k in _holz:return _holz[k]
     m=mat('holz',lin(hell),.5);n=N(m);t=n.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=2.4;t.inputs['Detail'].default_value=5;t.inputs['Distortion'].default_value=.35
     n.link(n.koord((7,.22,7) if laengs=='y' else (.22,7,7)),t.inputs['Vector'])
-    w=n.math('ABSOLUTE',n.math('SINE',n.math('MULTIPLY',t.outputs[0],16)));n.link(rampe(n,w,[(0,lin(dunkel)),(.6,lin(hell))]),n.b.inputs['Base Color']);n.bump(w,.08,.003);_holz[k]=m;return m
+    w=n.math('ABSOLUTE',n.math('SINE',n.math('MULTIPLY',t.outputs[0],9)))
+    fa=n.new('ShaderNodeTexNoise');fa.inputs['Scale'].default_value=30;fa.inputs['Detail'].default_value=3;n.link(n.koord((9,.12,9) if laengs=='y' else (.12,9,9)),fa.inputs['Vector'])
+    w=n.math('ADD',n.math('MULTIPLY',n.math('POWER',w,.6),.62),n.math('MULTIPLY',fa.outputs[0],.55))
+    hl,dl=lin(hell),lin(dunkel);mi=tuple(.55*a+.45*b for a,b in zip(dl,hl))
+    n.link(rampe(n,w,[(.15,mi),(.85,hl)]),n.b.inputs['Base Color']);n.bump(fa.outputs[0],.10,.002);_holz[k]=m;return m
 def schiefer():
     m=mat('schiefer',lin('2A2C2F'),.72);n=N(m);t=n.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=14;t.inputs['Detail'].default_value=8
     n.link(n.koord((1,1,6)),t.inputs['Vector']);n.bump(t.outputs[0],.5,.01);return m
@@ -155,7 +159,9 @@ def kamera(loc,ziel,fov,blende=0,fokus=None):
     if blende: cd.dof.aperture_fstop=blende;cd.dof.focus_distance=(Vector(fokus or ziel)-Vector(loc)).length
 def kreis(z,r,a,h): a=math.radians(a);return (z[0]+r*math.sin(a),z[1]-r*math.cos(a),h)
 def bokeh(seed=1,n=16,y=7,zr=(.4,5),xr=3.6,st=1.6):
-    r=np.random.default_rng(seed);m=mat('bk',(1,.6,.25),emit=st,ecol=(1,.58,.24))
+    r=np.random.default_rng(seed);m=mat('bk',(1,.6,.25),emit=st,ecol=(1,.58,.24));q=N(m);lw=q.new('ShaderNodeLayerWeight');lw.inputs[0].default_value=.5
+    fc=q.math('POWER',q.math('SUBTRACT',1,lw.outputs['Facing']),1.6);em=q.new('ShaderNodeEmission');em.inputs[0].default_value=(1,.60,.26,1);q.link(q.math('MULTIPLY',fc,st),em.inputs[1])
+    tr=q.new('ShaderNodeBsdfTransparent');mx=q.new('ShaderNodeMixShader');q.link(fc,mx.inputs[0]);q.link(tr.outputs[0],mx.inputs[1]);q.link(em.outputs[0],mx.inputs[2]);q.link(mx.outputs[0],q.out.inputs[0])
     for i in range(n):
         o=dreh([(.05*math.sin(a*math.pi/12),.05*math.cos(a*math.pi/12)) for a in range(13)],m,(r.uniform(-xr,xr),y+r.uniform(-1,2),r.uniform(*zr)),n=28);o.scale=(r.uniform(1.2,2.8),)*3
 def studio(wand='39342F'):
@@ -165,8 +171,8 @@ def studio(wand='39342F'):
     licht((0,5.5,.4),(0,8.5,2.6),150,3,(1,.68,.36));welt((.20,.185,.17),.42);bokeh()
 def laserraum():
     """dunkle Arbeitsfläche mit Wabenmuster, dahinter Werkstattlicht"""
-    m=mat('bett',(.022,.022,.025),.42,.7);n=N(m);c=n.new('ShaderNodeTexCoord');x=n.new('ShaderNodeSeparateXYZ');n.link(c.outputs['Object'],x.inputs[0])
-    n.bump(n.math('MULTIPLY',n.math('SINE',n.math('MULTIPLY',x.outputs[0],52)),n.math('SINE',n.math('MULTIPLY',x.outputs[1],52))),.8,.02)
+    m=mat('bett',(.030,.030,.034),.50,.6);n=N(m);c=n.new('ShaderNodeTexCoord');x=n.new('ShaderNodeSeparateXYZ');n.link(c.outputs['Object'],x.inputs[0])
+    n.bump(n.math('POWER',n.math('ABSOLUTE',n.math('SINE',n.math('MULTIPLY',x.outputs[1],26))),.25),.9,.03)
     box((14,12,.2),(0,2,-.1),m,bev=.03);box((30,.2,16),(0,8.5,5),mat('wand',lin('33302C'),.9),bev=0)
     licht((-3.0,-3.2,4.4),(0,0,.3),300,2.2,(1,.94,.86));licht((3.4,2.6,3.0),(0,0,.4),240,1.4,(1,.72,.42));licht((2.8,-4,1.8),(0,0,.3),45,2.5,(.82,.9,1))
     licht((0,5.5,.4),(0,8.5,2.6),150,3,(1,.68,.36));welt((.17,.16,.15),.4);bokeh(3,14,6.5,(.8,4.5),3.4,1.9)
@@ -180,9 +186,15 @@ class Laser:
         box((.16,.02,.10),(0,-.297,h-.02),mat('glas',(.55,.25,.05),.1,.4),s.k,bev=.004)
         dreh([(0,0),(.028,0),(.055,.06),(.055,.14)],mat('duese',(.06,.06,.065),.28,.9),(0,-.175,h-.28),s.k,n=32);s.zd=h-.28
         s.sp=dreh([(.016*math.sin(a*math.pi/10),.016*math.cos(a*math.pi/10)) for a in range(11)],mat('spot',(1,1,1),emit=90,ecol=(1,.72,.38)),n=20)
-        s.st=dreh([(.0035,0),(.0035,1)],mat('strahl',(1,1,1),emit=5,ecol=(1,.6,.3)),n=10)
+        s.st=dreh([(.0018,0),(.0018,1)],mat('strahl',(1,1,1),emit=5,ecol=(1,.6,.3)),n=10)
         s.l=bpy.data.lights.new('sl','POINT');s.l.energy=9;s.l.color=(1,.50,.16);s.l.shadow_soft_size=.02;s.lo=obj('sl',s.l)
-    def setze(s,x,y,z,an=True):
+        fm=mat('funke',(1,1,1),emit=40,ecol=(1,.62,.25));s.fu=[dreh([(.006*math.sin(a*math.pi/6),.006*math.cos(a*math.pi/6)) for a in range(7)],fm,n=8) for _ in range(12)]
+    def funken(s,f,x,y,z,an):
+        for i,o in enumerate(s.fu):
+            T=f+i*.77;k=int(T//7);a=(T%7)/7;q=np.random.default_rng(k*31+i);w=q.uniform(0,2*np.pi);v=q.uniform(.10,.30)
+            o.hide_render=not an;o.location=(x+math.cos(w)*v*a,y+math.sin(w)*v*a,z+.006+max(0,q.uniform(.25,.6)*a-.9*a*a));o.scale=((1-a)**.7*q.uniform(.5,1.2),)*3
+    def setze(s,x,y,z,an=True,f=None):
+        if f is not None: s.funken(f,x,y,z,an)
         s.bar.location=(0,y+.175,0);s.k.location=(x,0,0);s.sp.location=(x,y,z+.004);s.lo.location=(x,y,z+.05);s.st.location=(x,y,z);s.st.scale=(1,1,s.zd-z)
         for o in(s.sp,s.lo,s.st): o.hide_render=not an
 # ---------- Produkte (liegen lokal auf z=0)
@@ -212,11 +224,14 @@ def puzzle(loc=(0,0,0),par=None,s=1):
     """Puzzle aus einzelnen Teilen: liefert [(objekt, heimat-xy, zelle)]"""
     e=obj('puzzle',None,loc,par);e.scale=(s,)*3;fm=fotomat();rm=mat('kante',lin('4A2E15'),.75);T,_=PZ.teile(NX,NY);out=[];sx,sy=PW/NX,PH/NY
     for p in T:
-        P=p['poly'];c=p['mitte'];co=[Vector(((x-c[0])*sx,(y-c[1])*sy,0)) for x,y in P];tri=[]
-        for a,b,d in tessellate_polygon([co]):
-            if (co[b]-co[a]).cross(co[d]-co[a]).z<0: b,d=d,b
+        P=p['poly'];c=p['mitte'];v2=[Vector(((x-c[0])*sx,(y-c[1])*sy)) for x,y in P]
+        vv,_,ff,_,_,_=delaunay_2d_cdt(v2,[],[list(range(len(v2)))],2,1e-6);tri=[]
+        for q in ff:
+            a,b,d=q
+            if (vv[b]-vv[a]).cross(vv[d]-vv[a])<0: b,d=d,b
             tri.append((a,b,d))
-        me=meshdata([tuple(v) for v in co],tri,fm,False,P/np.array([NX,NY]));me.materials.append(rm)
+        uv=[((x/sx+c[0])/NX,(y/sy+c[1])/NY) for x,y in vv]
+        me=meshdata([(x,y,0) for x,y in vv],tri,fm,False,uv);me.materials.append(rm)
         hx,hy=(c[0]-NX/2)*sx,(c[1]-NY/2)*sy;o=obj('teil',me,(hx,hy,PD),e);so=o.modifiers.new('s','SOLIDIFY');so.thickness=PD;so.offset=-1;so.material_offset=1;so.material_offset_rim=1
         o.scale=(.988,.988,1);out.append((o,(hx,hy),(p['i'],p['j'])))
     return e,out
@@ -252,24 +267,29 @@ def s_zahl():
 def s_gravur():
     laserraum();e,gm=brett();L=Laser();y0=BRETT[0]-BRETT[1]/2
     def up(f):
-        V=min(max((f-6)/72,0),1);an=6<=f<78;setV(gm,V if f<78 else 2);y=y0+V*BRETT[1]+ease((f-78)/15)*1.9
-        L.setze(.56*math.sin(f*.83) if an else .56*math.sin(78*.83),y,.06,an)
-        t=f/94;kamera(kreis((0,-.1),5.1-1.3*ease(t),-26+34*ease(t),3.9+.5*ease(t)),(0,.92-.42*ease(t),.0),33,2.6,(0,-.2,.06))
+        V=min(max((f-6)/72,0),1);an=6<=f<78;setV(gm,V if f<78 else 2);y=y0+V*BRETT[1]+ease((f-78)/15)*1.25
+        x=.56*math.sin(f*.62) if an else .56*math.sin(78*.62);L.setze(x,y,.06,an,f)
+        if f<36: kamera((-1.72+.10*f/36,y-.46,.36),(.15,y+.03,.13),31,1.5,(x*.5,y,.06))
+        else:
+            t=(f-36)/58;kamera(kreis((0,-.1),4.6-.7*ease(t),-22+30*ease(t),3.7+.6*ease(t)),(0,.85-.35*ease(t),.0),33,2.6,(0,-.2,.06))
     return up
 def s_puzzle():
-    laserraum();B=obj('roh',None);box((PW,PH,PD-.002),(0,0,(PD-.002)/2),mat('kante',lin('4A2E15'),.75),B,bev=0)
+    laserraum();licht((-1.5,-2.5,5),(0,0,0),260,3,(1,.96,.9));B=obj('roh',None);box((PW,PH,PD-.002),(0,0,(PD-.002)/2),mat('kante',lin('4A2E15'),.75),B,bev=0)
     me=meshdata([(-PW/2,-PH/2,PD),(PW/2,-PH/2,PD),(PW/2,PH/2,PD),(-PW/2,PH/2,PD)],[(0,1,2,3)],fotomat(),False,[(0,0),(1,0),(1,1),(0,1)]);obj('bildflaeche',me,par=B)
     km=gravmat('schnitt.png',lin('1E1208'));decal(km,PW,PH,(0,0,PD+.0012),B);e,T=puzzle();L=Laser();r=np.random.default_rng(3)
     Z=[(o,h,r.uniform(-1,1,3),math.hypot(*h)) for o,h,_ in T];letzt=min(range(len(T)),key=lambda i:abs(T[i][2][0]-2)+abs(T[i][2][1]-2))
     def up(f):
-        U=min(max((f-4)/28,0),1);an=4<=f<32;setV(km,U,0);L.setze(-PW/2+U*PW,.95*math.sin(f*1.25) if an else 0,PD,an);L.bar.location[1]+=ease((f-32)/9)*3.9
+        U=min(max((f-4)/28,0),1);an=4<=f<32;setV(km,U,0);L.setze(-PW/2+U*PW,.95*math.sin(f*.55) if an else 0,PD,an,f);L.bar.location[1]+=ease((f-32)/9)*3.9
         teile=f>=38
         for o in B.children: o.hide_render=teile
         for i,(o,h,z,d) in enumerate(Z):
             o.hide_render=not teile;a=ease((f-38-d*5)/16)*(1-ease((f-68-d*4)/18))
             if i==letzt: a=ease((f-38)/16)*(1-eout((f-90)/9))*1.7
             o.location=(h[0]*(1+.32*a),h[1]*(1+.32*a),PD+a*(.26+.10*z[0])+.03*a*math.sin(f*.21+i));o.rotation_euler=(z[1]*.25*a,z[2]*.25*a,z[0]*.28*a)
-        t=f/104;kamera(kreis((0,0),3.7-.3*ease(t),9-18*ease(t),8.3-.5*ease(t)),(0,.98-.1*ease(t),.0),35,3.2,(0,0,.1))
+        if f<38:
+            xk=-PW/2+U*PW;kamera((-.5+.7*U,-3.5,2.3),(-.3+.5*U,.75,0),34,2.0,(xk,0,PD))
+        else:
+            t=(f-38)/66;kamera(kreis((0,0),3.2-.3*ease(t),10-20*ease(t),7.4-.5*ease(t)),(0,.95-.1*ease(t),.0),35,3.2,(0,0,.1))
     return up
 def s_tasse():
     studio();e,gm=tasse((0,-.2,0));e2,_=tasse((1.15,1.25,0),'2B2B2D','tasse_logo.png',GOLD,metal=1);e2.rotation_euler[2]=math.radians(-18)
